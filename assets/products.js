@@ -1051,6 +1051,23 @@ window.KOOT_DATA = {
      "desc_ar": "روبيان نيئ مقشر مجمد بالذيل – كبير – 1 كجم"
     },
     {
+     "sku": "KOO1055",
+     "pack": "10 × 1 kg",
+     "pack_ar": "10 × 1 كجم",
+     "unit_kg": 1,
+     "per_carton": 10,
+     "net_carton_kg": 10,
+     "gross_carton_kg": 10,
+     "label": "Extra Large",
+     "label_ar": "كبير جدًا",
+     "origin": "Egypt",
+     "storage": "Frozen",
+     "packaging": "Transparent bag",
+     "image": "assets/img/products/raw-peeled-shrimp-tail-on-extra-large-1-kg",
+     "desc_en": "Koot Extra Large Tail-On Shrimp · 10x1KG",
+     "desc_ar": "روبيان نيئ مقشر مجمد بالذيل – كبير جدًا – 1 كجم"
+    },
+    {
      "sku": "KOO1042",
      "pack": "10 × 1 kg",
      "pack_ar": "10 × 1 كجم",
@@ -1114,6 +1131,23 @@ window.KOOT_DATA = {
      "image": "assets/img/products/raw-peeled-shrimp-tail-off-large-1-kg",
      "desc_en": "Koot Large Tail-Off Shrimp · 10x1KG",
      "desc_ar": "روبيان نيئ مقشر مجمد بدون ذيل – كبير – 1 كجم"
+    },
+    {
+     "sku": "KOO1056",
+     "pack": "10 × 1 kg",
+     "pack_ar": "10 × 1 كجم",
+     "unit_kg": 1,
+     "per_carton": 10,
+     "net_carton_kg": 10,
+     "gross_carton_kg": 10,
+     "label": "Extra Large",
+     "label_ar": "كبير جدًا",
+     "origin": "Egypt",
+     "storage": "Frozen",
+     "packaging": "Transparent bag",
+     "image": "assets/img/products/raw-peeled-shrimp-tail-off-extra-large-1-kg",
+     "desc_en": "Koot Extra Large Tail-Off Shrimp · 10x1KG",
+     "desc_ar": "روبيان نيئ مقشر مجمد بدون ذيل – كبير جدًا – 1 كجم"
     },
     {
      "sku": "KOO1046",
