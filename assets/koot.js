@@ -49,10 +49,18 @@
   var sel = store.get('koot-sel', []);
   /* Requests are POSTed as JSON to enquiryEndpoint. While it is empty nothing is sent and the
      forms tell the visitor to email sales@koot.ae instead. rfqTo is the team mailing list. See HANDOFF.md. */
-  K.config = { enquiryEndpoint: '', rfqTo: ['sales@koot.ae'] };
+  K.config = { enquiryEndpoint: 'https://formsubmit.co/ajax/sales@koot.ae', rfqTo: ['sales@koot.ae'] };
   K.send = function (data) {
     if (!K.config.enquiryEndpoint) return Promise.reject(new Error('not configured'));
-    return fetch(K.config.enquiryEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r; });
+    /* FormSubmit emails flat fields as a table; send readable fields only, with the visitor as reply-to. */
+    var c = data.customer || {};
+    var body = { _subject: data._subject, _replyto: data.replyTo, _template: 'table', _captcha: 'false',
+      Reference: data.reference, Company: c.company, Name: c.name, Email: c.email, Phone: c.phone,
+      Business: c.business, Destination: c.destination, Volume: c.volume,
+      'Product lines': (data.productLines || []).join(', '), Message: data.notes };
+    return fetch(K.config.enquiryEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (j) { if (String(j.success) !== 'true') throw new Error(j.message || 'not sent'); return j; });
   };
   function skusOf(cat) { var o = []; K.list.forEach(function (p) { if (p.cat === cat) p.variants.forEach(function (v) { o.push(v.sku); }); }); return o; }
   function catOn(cat) { var ids = skusOf(cat); return ids.length && ids.every(function (id) { return sel.some(function (s) { return s.id === id; }); }); }
