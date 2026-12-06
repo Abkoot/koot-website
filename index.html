@@ -26,7 +26,7 @@
   </div>
   <div class="hv" aria-hidden="true">
     <img class="hv-still" src="assets/img/food/hero-film.webp" alt="" width="1280" height="720" fetchpriority="high">
-    <video class="hv-video" muted loop playsinline preload="none" poster="assets/img/food/hero-film.webp" data-src="assets/video/hero-film.mp4"></video>
+    <video class="hv-video" muted playsinline preload="none" poster="assets/img/food/hero-film.webp" data-src="assets/video/hero-film.mp4"></video>
   </div>
 </section>
 <ul class="facts" aria-label="Koot at a glance">
@@ -97,7 +97,7 @@
 (function () {
   var K = KOOT;
 
-  /* hero: silent looping film over a still of the final spread */
+  /* hero: silent film that plays once and holds on its last frame (the full spread) */
   (function () {
     var hv = document.querySelector('.hv'), v = hv.querySelector('video');
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData)) return;
