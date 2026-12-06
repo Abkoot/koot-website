@@ -993,3 +993,16 @@ html[dir=rtl] .hero-ar{display:none}
   .hv{-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
   [dir=rtl] .hv{-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
 }
+
+/* ---------- small polish (Dec 2026) ---------- */
+/* header: hides while scrolling down, returns on scroll up; turns dark green over green sections */
+.hdr{transition:transform .35s var(--ease),background .35s var(--ease),color .35s var(--ease),box-shadow var(--t-med)}
+.hdr.hdr--hide{transform:translateY(-100%)}
+.nav-open .hdr{transform:none}
+.hdr.hdr--dark{background:rgba(31,63,46,.9);color:var(--cream);box-shadow:0 1px 0 rgba(250,245,234,.1)}
+.hdr.hdr--dark .burger i{background:var(--cream)}
+.hdr.hdr--dark .ico:hover{background:rgba(250,245,234,.1)}
+@media (prefers-reduced-motion:reduce){.hdr.hdr--hide{transform:none}}
+/* type spacing */
+.eyebrow{letter-spacing:.18em}
+h2{letter-spacing:-.04em}

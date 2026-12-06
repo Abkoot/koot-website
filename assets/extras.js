@@ -62,9 +62,9 @@
     var els = Array.prototype.slice.call((scope || doc).querySelectorAll('[data-count-to]'));
     if (!els.length) return;
     function run(el) {
-      var to = +el.dataset.countTo, t0 = null;
+      var to = +el.dataset.countTo, from = to > 3 ? Math.round(to * .7) : to, t0 = null;   /* start near the end so it never shows things like "1 origins" */
       if (calm) { el.textContent = to; return; }
-      function step(t) { if (!t0) t0 = t; var p = Math.min(1, (t - t0) / 1100); el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); }
+      function step(t) { if (!t0) t0 = t; var p = Math.min(1, (t - t0) / 1100); el.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); }
       requestAnimationFrame(step);
     }
     if (!('IntersectionObserver' in window)) { els.forEach(run); return; }
@@ -145,7 +145,7 @@
   var items = [
     ['category.html', 'Products', 'المنتجات', '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>'],
     ['rfq.html', 'Enquiry', 'استفسار', '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>'],
-    ['resources.html', 'Downloads', 'التنزيلات', '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/>']
+    ['resources.html', 'Resources', 'المصادر', '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>']
   ];
   document.body.insertAdjacentHTML('beforeend', '<nav class="bnav" aria-label="Quick links">' + items.map(function (it) {
     var label = '<span data-ar="' + it[2] + '">' + it[1] + '</span>';

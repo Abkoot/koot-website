@@ -105,10 +105,20 @@
     var io = K._io || (K._io = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }); }, { rootMargin: '0px 0px -8% 0px' }));
     $$('[data-reveal]:not(.in)', scope).forEach(function (el) { io.observe(el); });
   };
-  var hdr = $('.hdr'), p2p = $('.p2p'), tick = false;
+  var hdr = $('.hdr'), p2p = $('.p2p'), tick = false, lastY = 0;
   function onScroll() {
     tick = false;
-    hdr.classList.toggle('scrolled', window.scrollY > 12);
+    var y = window.scrollY;
+    hdr.classList.toggle('scrolled', y > 12);
+    /* header gets out of the way while reading down, comes back on any scroll up */
+    if (!doc.body.classList.contains('nav-open')) {
+      if (y > lastY + 6 && y > 240) hdr.classList.add('hdr--hide');
+      else if (y < lastY - 6 || y < 240) hdr.classList.remove('hdr--hide');
+    }
+    lastY = y;
+    /* blend: turn dark over the green sections and the footer */
+    var under = doc.elementFromPoint(window.innerWidth / 2, hdr.offsetHeight + 2);
+    hdr.classList.toggle('hdr--dark', !!(under && under.closest('.sec--green, .ftr')));
     if (p2p) {
       var r = p2p.getBoundingClientRect(), p = Math.min(1, Math.max(0, -r.top / (r.height - window.innerHeight)));
       p2p.dataset.stage = Math.min(2, Math.floor(p * 3)); p2p.style.setProperty('--p', p.toFixed(3));
