@@ -135,8 +135,10 @@
     }).join('');
     $('#prep').hidden = !isFries;
     var dl = [];
-    if (isFries) dl.push('<a class="btn-row" href="assets/docs/KOOT_Product_Specification.pdf" target="_blank" rel="noopener"><span>' + (ar() ? 'ورقة مواصفات البطاطس المقلية' : 'French fries specification sheet') + '</span><small>PDF · EN</small></a>');
-    else dl.push('<a class="btn-row" href="resources.html#specs"><span>Specification sheet</span><small>RESOURCES</small></a>');
+    var spec = K.spec(p);
+    if (isFries) dl.push('<a class="btn-row" href="' + spec + '" target="_blank" rel="noopener"><span>' + (ar() ? 'ورقة مواصفات البطاطس المقلية' : 'French fries specification sheet') + '</span><small>PDF · EN</small></a>');
+    else if (spec) dl.push('<a class="btn-row" href="' + spec + '" target="_blank" rel="noopener"><span>' + (ar() ? 'ورقة مواصفات ' + p.ar : p.en + ' specification sheet') + '</span><small>PDF · EN</small></a>');
+    else dl.push('<a class="btn-row" href="resources.html#specs"><span>' + (ar() ? 'ورقة المواصفات' : 'Specification sheet') + '</span><small>' + (ar() ? 'الموارد' : 'RESOURCES') + '</small></a>');
     dl.push('<a class="btn-row" data-photo download><span>' + (ar() ? 'صورة العبوة' : 'Pack photo') + '</span><small>WEBP</small></a>');
     $('.dl').innerHTML = dl.join('');
     $('.opts thead').innerHTML = '<tr><th>' + (ar() ? 'رمز الصنف' : 'Item code') + '</th><th>' + (ar() ? 'الخيار' : 'Option') + '</th><th>' + (ar() ? 'العبوة' : 'Pack') + '</th><th>' + (ar() ? 'الكرتون (صافي / إجمالي)' : 'Carton (net / gross)') + '</th><th>' + (ar() ? 'المنشأ' : 'Origin') + '</th><th></th></tr>';
@@ -149,7 +151,7 @@
     if (!img.getAttribute('src')) { img.src = K.src(v.image, 600); var hi = new Image(); hi.onload = function () { if (p.variants[vi] === v) img.src = src; }; hi.src = src; }
     else if (img.getAttribute('src') !== src) { img.classList.add('swap'); setTimeout(function () { img.src = src; img.alt = p.en + ' ' + (v.label || v.pack); img.classList.remove('swap'); }, 160); }
     $('.p-variant').innerHTML = (v.label ? vlabel(v) + ' · ' : '') + '<span dir="ltr">' + pk(v) + '</span>';
-    var soft = ar() ? 'متوفر في ورقة المواصفات عند الطلب' : 'In the specification sheet on request';
+    var soft = K.spec(p) ? (ar() ? 'مذكورة في ورقة المواصفات أدناه' : 'Listed in the specification sheet below') : (ar() ? 'متوفر في ورقة المواصفات عند الطلب' : 'In the specification sheet on request');
     var rows = [
       [ar() ? 'رمز الصنف' : 'Item code', '<span dir="ltr">' + v.sku + '</span>'],
       [ar() ? 'العبوة' : 'Pack', '<span dir="ltr">' + pk(v) + '</span>' + ' · ' + K.tr(v.packaging)],

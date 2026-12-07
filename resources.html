@@ -51,14 +51,14 @@
 <script>
 (function () {
   var K = KOOT;
-  /* spec sheets: put a PDF at assets/docs/specs/<product id>.pdf and list the id in SPECS; fries share the master sheet */
-  var SPECS = {};
   document.querySelector('.spec-list').innerHTML = K.cats.map(function (c) {
     return '<h3 class="spec-cat">' + c.en + '</h3>' + K.list.filter(function (p) { return p.cat === c.id; }).map(function (p) {
-      var href = c.id === 'fries' ? 'assets/docs/KOOT_Product_Specification.pdf' : SPECS[p.id] ? 'assets/docs/specs/' + p.id + '.pdf' : '';
+      var href = K.spec(p);
       return href ? '<a class="btn-row" href="' + href + '" target="_blank" rel="noopener"><span>' + p.en + '</span><small>PDF</small></a>'
                   : '<a class="btn-row" href="rfq.html?cat=' + p.cat + '&spec=' + p.id + '"><span>' + p.en + '</span><small>ON REQUEST</small></a>';
-    }).join('');
+    }).concat(K.extraSpecs.filter(function (x) { return x.cat === c.id; }).map(function (x) {
+      return '<a class="btn-row" href="assets/docs/specs/' + x.id + '.pdf" target="_blank" rel="noopener"><span>' + x.en + '</span><small>PDF</small></a>';
+    })).join('');
   }).join('');
   K.boot();
   if (location.hash) { var t = document.querySelector(location.hash); if (t) t.scrollIntoView(); }
