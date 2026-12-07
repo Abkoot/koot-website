@@ -156,7 +156,7 @@ window.KOOT_DATA = {
     "Belgium"
    ],
    "storage": "Frozen",
-   "shelf_life_months": 24,
+   "shelf_life_months": 17,
    "variants": [
     {
      "sku": "KOO104",
@@ -379,7 +379,7 @@ window.KOOT_DATA = {
     "Egypt"
    ],
    "storage": "Frozen",
-   "shelf_life_months": 24,
+   "shelf_life_months": 18,
    "variants": [
     {
      "sku": "KOO1018",
@@ -427,7 +427,7 @@ window.KOOT_DATA = {
     "Egypt"
    ],
    "storage": "Frozen",
-   "shelf_life_months": 24,
+   "shelf_life_months": 18,
    "variants": [
     {
      "sku": "KOO1020",
@@ -523,7 +523,7 @@ window.KOOT_DATA = {
     "Egypt"
    ],
    "storage": "Frozen",
-   "shelf_life_months": 24,
+   "shelf_life_months": 18,
    "variants": [
     {
      "sku": "KOO1024",
@@ -571,7 +571,7 @@ window.KOOT_DATA = {
     "Egypt"
    ],
    "storage": "Frozen",
-   "shelf_life_months": 24,
+   "shelf_life_months": 18,
    "variants": [
     {
      "sku": "KOO1026",
@@ -667,7 +667,7 @@ window.KOOT_DATA = {
     "Egypt"
    ],
    "storage": "Frozen",
-   "shelf_life_months": 24,
+   "shelf_life_months": 18,
    "variants": [
     {
      "sku": "KOO1030",
@@ -763,7 +763,7 @@ window.KOOT_DATA = {
     "Egypt"
    ],
    "storage": "Frozen",
-   "shelf_life_months": 24,
+   "shelf_life_months": 18,
    "variants": [
     {
      "sku": "KOO1033",
@@ -794,7 +794,7 @@ window.KOOT_DATA = {
     "Egypt"
    ],
    "storage": "Frozen",
-   "shelf_life_months": 24,
+   "shelf_life_months": 18,
    "variants": [
     {
      "sku": "KOO1034",
@@ -949,7 +949,7 @@ window.KOOT_DATA = {
     "Egypt"
    ],
    "storage": "Frozen",
-   "shelf_life_months": 24,
+   "shelf_life_months": 18,
    "variants": [
     {
      "sku": "KOO105",
