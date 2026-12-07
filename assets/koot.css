@@ -1014,3 +1014,16 @@ html[dir=rtl] .hero-ar{display:none}
 /* type spacing */
 .eyebrow{letter-spacing:.18em}
 h2{letter-spacing:-.04em}
+
+/* ---------- hero: no masks or blur over the film (Dec 2026) ----------
+   A mask on the video box plus the header's backdrop blur made the browser repaint the film every
+   scroll frame, which stuttered when scrolling back up to it. Same fades, painted as overlays instead. */
+.hv,[dir=rtl] .hv{-webkit-mask-image:none;mask-image:none}
+.hv::before{content:"";position:absolute;z-index:1;inset-block:0;inset-inline-start:0;width:20%;pointer-events:none;background:linear-gradient(to right,var(--cream),rgba(248,243,231,0))}
+[dir=rtl] .hv::before{background:linear-gradient(to left,var(--cream),rgba(248,243,231,0))}
+.hv::after{z-index:1;pointer-events:none}
+.hv-video{transform:translateZ(0)}
+@media (max-width:860px){
+  .hv::before,[dir=rtl] .hv::before{inset:auto 0 0;width:auto;height:22%;background:linear-gradient(rgba(248,243,231,0),var(--cream))}
+}
+.hdr.hdr--film{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(250,245,234,.94)}

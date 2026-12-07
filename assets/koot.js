@@ -106,10 +106,12 @@
     $$('[data-reveal]:not(.in)', scope).forEach(function (el) { io.observe(el); });
   };
   var hdr = $('.hdr'), p2p = $('.p2p'), tick = false, lastY = 0;
+  var film = $('.hv');   /* homepage hero film: no header blur while over it (blurring live video stutters) */
   function onScroll() {
     tick = false;
     var y = window.scrollY;
     hdr.classList.toggle('scrolled', y > 12);
+    if (film) hdr.classList.toggle('hdr--film', y < film.offsetTop + film.offsetHeight);
     /* header gets out of the way while reading down, comes back on any scroll up */
     if (!doc.body.classList.contains('nav-open')) {
       if (y > lastY + 6 && y > 240) hdr.classList.add('hdr--hide');
