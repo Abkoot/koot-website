@@ -28,6 +28,10 @@
           <a class="btn btn--ghost" href="#specs" data-ar="المواصفات">Specifications</a>
         </div>
         <p class="pill-note" data-ar="أخبرنا بالكميات ووجهة الشحن، وسيرد عليك فريق المبيعات بالأسعار ومدة التوريد.">Tell us volumes and destination; our sales team replies with pricing and lead time.</p>
+        <div class="certs">
+          <span class="certs-l" data-ar="الشهادات">Certifications</span>
+          <ul><li>BRCGS</li><li>ISO 22000</li><li>ISO 9001</li><li>ISO 14001</li><li>ISO 45001</li><li>HACCP</li><li data-ar="حلال">Halal · <span lang="ar">حلال</span></li></ul>
+        </div>
       </div>
     </div>
   </div>
@@ -158,7 +162,8 @@
       [ar() ? 'وزن الكرتون (صافي / إجمالي)' : 'Carton weight (net / gross)', '<span dir="ltr">' + v.net_carton_kg + ' / ' + v.gross_carton_kg + ' kg</span>'],
       [ar() ? 'المنشأ' : 'Origin', K.tr(v.origin)],
       [ar() ? 'التخزين' : 'Storage', isFries ? (ar() ? 'مجمد عند <span dir="ltr">−18 °م</span> أو أقل' : 'Frozen, −18 °C or below') : K.tr(v.storage)],
-      [ar() ? 'مدة الصلاحية' : 'Shelf life', K.shelf(p)]
+      [ar() ? 'مدة الصلاحية' : 'Shelf life', K.shelf(p)],
+      [ar() ? 'الشهادات' : 'Certifications', 'BRCGS · <span dir="ltr">ISO 22000 · ISO 9001 · ISO 14001 · ISO 45001</span> · HACCP · ' + (ar() ? 'حلال' : 'Halal (حلال)')]
     ];
     if (isFries) rows.push([ar() ? 'المكونات' : 'Ingredients', ar() ? 'بطاطس، زيت نباتي (للقلي المسبق عند الاقتضاء)' : 'Potatoes, vegetable oil (for pre-frying if applicable)'], [ar() ? 'مسببات الحساسية' : 'Allergens', ar() ? 'خالية من مسببات الحساسية' : 'Free from allergens']);
     else rows.push([ar() ? 'المكونات ومسببات الحساسية' : 'Ingredients and allergens', soft]);

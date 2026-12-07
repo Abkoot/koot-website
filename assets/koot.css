@@ -398,6 +398,10 @@ dialog.cmp::backdrop{background:rgba(16,53,36,.55)}
 .pdp-photo{overflow:hidden}
 .pdp-photo img{position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;padding:clamp(16px,3vw,40px);object-fit:contain;mix-blend-mode:multiply;transition:opacity var(--t-med)}
 .pdp-photo img.swap{opacity:0}
+.certs{margin-top:18px;display:grid;gap:8px}
+.certs-l{font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.certs ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.certs li{padding:6px 12px;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 1px var(--line);font-weight:600;font-size:.82rem;color:var(--green);white-space:nowrap}
 .also{margin-top:14px;font-weight:500;color:var(--green)}
 .tbl-wrap{overflow-x:auto}
 .opts{width:100%;border-collapse:collapse;min-width:560px}
