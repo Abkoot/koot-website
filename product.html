@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400..600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/koot.css">
+<link rel="stylesheet" href="assets/koot.css?v=20261207b">
 <link rel="icon" href="assets/img/favicon.png" type="image/png"><link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 </head>
 <body>
@@ -100,16 +100,16 @@
 
 <div class="stick"><div><strong class="s-name"></strong><small class="s-meta" dir="ltr"></small></div><button class="btn btn--orange btn--sm stick-add" type="button"></button></div>
 
-<script src="assets/products.js"></script>
-<script src="assets/data.js"></script>
-<script src="assets/art.js"></script>
-<script src="assets/koot.js"></script>
-<script src="assets/extras.js"></script>
+<script src="assets/products.js?v=20261207b"></script>
+<script src="assets/data.js?v=20261207b"></script>
+<script src="assets/art.js?v=20261207b"></script>
+<script src="assets/koot.js?v=20261207b"></script>
+<script src="assets/extras.js?v=20261207b"></script>
 <script>
 (function () {
   var K = KOOT, $ = function (s) { return document.querySelector(s); };
   var q = new URLSearchParams(location.search);
-  var p = K.byId(q.get('p')) || K.byId('fries-9'), cat = K.cat(p.cat);
+  var p = K.byId(q.get('p')) || K.byId('fries-9'), cat = K.cat(p.cat), SH = K.sheet || {};
   var vi = Math.max(0, p.variants.findIndex(function (v) { return v.sku === q.get('v'); }));
   var isFries = p.cat === 'fries', isCoated = p.id === 'fries-coated';
   function ar() { return K.lang === 'ar'; }
@@ -138,7 +138,7 @@
       return '<article class="pcard" style="--accent:' + c.accent + '" data-reveal="' + (i + 1) + '"><a class="pcard-art" href="product.html?p=' + x.id + '"><img src="' + K.src(x.image, 600) + '" alt="' + x.en + '" loading="lazy" width="450" height="600"></a><div class="pcard-body"><h3><a href="product.html?p=' + x.id + '">' + nm(x) + '</a></h3><div class="meta">' + K.packs(x).map(function (s) { return '<span dir="ltr">' + s + '</span>'; }).join('') + '</div></div><div class="pcard-act"><a class="btn btn--sm" href="product.html?p=' + x.id + '">' + (ar() ? 'التفاصيل' : 'View details') + '</a></div></article>';
     }).join('');
     $('#prep').hidden = !isFries;
-    var shc = K.sheet[p.id];
+    var shc = SH[p.id];
     if (shc) { $('.certs').hidden = !shc.certs.length; $('.cert-list').innerHTML = shc.certs.map(function (c) { return c === 'Halal' ? '<li data-ar="حلال">Halal · <span lang="ar">حلال</span></li>' : '<li>' + c + '</li>'; }).join(''); }
     var dl = [];
     var spec = K.spec(p);
@@ -163,11 +163,11 @@
       [ar() ? 'العبوة' : 'Pack', '<span dir="ltr">' + pk(v) + '</span>' + ' · ' + K.tr(v.packaging)],
       [ar() ? 'وزن الكرتون (صافي / إجمالي)' : 'Carton weight (net / gross)', '<span dir="ltr">' + v.net_carton_kg + ' / ' + v.gross_carton_kg + ' kg</span>'],
       [ar() ? 'المنشأ' : 'Origin', K.tr(v.origin)],
-      [ar() ? 'التخزين' : 'Storage', isFries || K.sheet[p.id] ? (ar() ? 'مجمد عند <span dir="ltr">−18 °م</span> أو أقل' : 'Frozen, −18 °C or below') : K.tr(v.storage)],
+      [ar() ? 'التخزين' : 'Storage', isFries || SH[p.id] ? (ar() ? 'مجمد عند <span dir="ltr">−18 °م</span> أو أقل' : 'Frozen, −18 °C or below') : K.tr(v.storage)],
       [ar() ? 'مدة الصلاحية' : 'Shelf life', K.shelf(p)],
       [ar() ? 'الشهادات' : 'Certifications', 'BRCGS · <span dir="ltr">ISO 22000 · ISO 9001 · ISO 14001 · ISO 45001</span> · HACCP · ' + (ar() ? 'حلال' : 'Halal (حلال)')]
     ];
-    var sh = K.sheet[p.id];
+    var sh = SH[p.id];
     if (sh) {
       if (sh.certs.length) rows[rows.length - 1][1] = sh.certs.map(function (c) { return c === 'Halal' ? (ar() ? 'حلال' : 'Halal (حلال)') : '<span dir="ltr">' + c + '</span>'; }).join(' · ');
       else rows.pop();
@@ -184,7 +184,7 @@
     else if (isFries) $('.u-fry').innerHTML = (ar() ? 'من المجمّد مباشرة في زيت ساخن عند ' : 'Straight from frozen in hot oil at ') + '<span dir="ltr">170–180 °' + (ar() ? 'م' : 'C') + '</span>' + (ar() ? ' لمدة ' : ' for ') + fryTime(v) + (ar() ? ' حتى تصبح ذهبية ومقرمشة.' : ' until golden and crisp.');
     var photo = $('[data-photo]'); if (photo) photo.href = K.src(v.image, 1200);
     $('.s-name').textContent = nm(p); $('.s-meta').textContent = (v.label ? v.label + ' · ' : '') + v.pack;
-    [$('.main-add'), $('.stick-add')].forEach(function (b) { b.dataset.addcat = p.cat; });
+    [$('.main-add'), $('.stick-add')].forEach(function (b) { b.dataset.addcat = p.cat; b.dataset.addp = p.id; });
     drawGrades();
     K.refresh();
   }

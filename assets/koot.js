@@ -72,7 +72,7 @@
     $$('[data-count]').forEach(function (b) { b.textContent = n; b.classList.toggle('on', n > 0); });
     $$('[data-addcat]').forEach(function (b) {
       var on = catOn(b.dataset.addcat);
-      b.innerHTML = L('Enquire about this range', 'استفسر عن هذه الفئة');
+      b.innerHTML = b.dataset.addp ? L('Enquire about this product', 'استفسر عن هذا المنتج') : L('Enquire about this range', 'استفسر عن هذه الفئة');
     });
     $$('[data-sel-summary]').forEach(function (el) {
       el.innerHTML = n ? L(n + (n === 1 ? ' category' : ' categories') + ' in your RFQ', n + ' فئات في طلبك') : L('Your RFQ is empty. Add a category to start.', 'طلبك فارغ. أضف فئة للبدء.');
@@ -90,7 +90,7 @@
   doc.addEventListener('click', function (e) {
     var t = e.target.closest('button,a'); if (!t) return;
     if (t.dataset.addcat) {
-      location.href = 'rfq.html#' + t.dataset.addcat;   /* trading site: no basket, the range is pre-ticked on the enquiry form */
+      location.href = 'rfq.html' + (t.dataset.addp ? '?p=' + encodeURIComponent(t.dataset.addp) : '') + '#' + t.dataset.addcat;   /* trading site: no basket, the range is pre-ticked on the enquiry form */
     }
     else if (t.hasAttribute('data-tray-open')) location.href = 'rfq.html';
     else if (t.classList.contains('lang')) { K.lang = K.lang === 'ar' ? 'en' : 'ar'; store.set('koot-lang', K.lang); render(); doc.dispatchEvent(new CustomEvent('koot:lang')); }

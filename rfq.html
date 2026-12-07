@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400..600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/koot.css">
+<link rel="stylesheet" href="assets/koot.css?v=20261207b">
 <link rel="icon" href="assets/img/favicon.png" type="image/png"><link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 </head>
 <body>
@@ -28,6 +28,7 @@
       <fieldset class="wide enq-lines">
         <legend data-ar="خطوط المنتجات التي تهمّك">Product lines of interest</legend>
         <div class="enq-chips"></div>
+        <div class="enq-prods"></div>
       </fieldset>
       <label><span data-ar="نوع النشاط">Type of business</span><select name="biz">
         <option>Foodservice distributor</option><option>HoReCa (hotels, restaurants and cafés)</option><option>Other B2B business</option></select></label>
@@ -58,11 +59,11 @@
 </section>
 </main>
 
-<script src="assets/products.js"></script>
-<script src="assets/data.js"></script>
-<script src="assets/art.js"></script>
-<script src="assets/koot.js"></script>
-<script src="assets/extras.js"></script>
+<script src="assets/products.js?v=20261207b"></script>
+<script src="assets/data.js?v=20261207b"></script>
+<script src="assets/art.js?v=20261207b"></script>
+<script src="assets/koot.js?v=20261207b"></script>
+<script src="assets/extras.js?v=20261207b"></script>
 <script>
 (function () {
   var K = KOOT, f = document.querySelector('.enq-form'), box = f.querySelector('.enq-chips');
@@ -70,14 +71,28 @@
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
   var picked = {}, pre = location.hash.slice(1) || new URLSearchParams(location.search).get('cat');
   if (pre && K.cat(pre)) picked[pre] = true;
+  var prods = {}, pp = K.byId(new URLSearchParams(location.search).get('p') || '');
+  if (pp) { picked[pp.cat] = true; prods[pp.id] = true; }
   var spec = K.byId(new URLSearchParams(location.search).get('spec') || '');
   if (spec && !f.msg.value) f.msg.value = 'Please send the specification sheet for ' + spec.en + ' (' + spec.variants.map(function (v) { return v.sku; }).join(', ') + ').';
   function draw() {
     box.innerHTML = K.cats.map(function (c) {
       return '<label class="enq-chip"><input type="checkbox" name="lines" value="' + c.id + '"' + (picked[c.id] ? ' checked' : '') + '><span>' + (ar() ? c.ar : c.en) + '</span></label>';
     }).join('');
+    drawProds();
   }
-  box.addEventListener('change', function (e) { picked[e.target.value] = e.target.checked; });
+  /* Under each ticked line, its products: tick one or a few, or none for the whole range */
+  var pbox = f.querySelector('.enq-prods');
+  function drawProds() {
+    pbox.innerHTML = K.cats.filter(function (c) { return picked[c.id]; }).map(function (c) {
+      var ps = K.list.filter(function (p) { return p.cat === c.id; });
+      return '<div class="enq-pgroup"><p>' + (ar() ? c.ar + ': اختر منتجات محددة أو اتركها فارغة للاستفسار عن الفئة كاملة' : c.en + ': pick specific products, or leave all unticked for the whole range') + '</p><div class="enq-chips">' + ps.map(function (p) {
+        return '<label class="enq-chip enq-chip--sm"><input type="checkbox" name="prods" value="' + p.id + '"' + (prods[p.id] ? ' checked' : '') + '><span>' + (ar() ? p.ar : p.en) + '</span></label>';
+      }).join('') + '</div></div>';
+    }).join('');
+  }
+  box.addEventListener('change', function (e) { picked[e.target.value] = e.target.checked; drawProds(); });
+  pbox.addEventListener('change', function (e) { prods[e.target.value] = e.target.checked; });
   document.addEventListener('koot:lang', draw);
 
   /* The enquiry leaves the site as JSON through K.send (see HANDOFF.md). No basket and no quantities per SKU:
@@ -86,7 +101,10 @@
     e.preventDefault();
     var msg = f.querySelector('.form-msg'), btn = f.querySelector('[type=submit]');
     if (f.website.value) return;
-    var lines = K.cats.filter(function (c) { return picked[c.id]; }).map(function (c) { return c.en; });
+    var lines = K.cats.filter(function (c) { return picked[c.id]; }).map(function (c) {
+      var ps = K.list.filter(function (p) { return p.cat === c.id && prods[p.id]; }).map(function (p) { return p.en; });
+      return c.en + (ps.length ? ' (' + ps.join(', ') + ')' : ' (whole range)');
+    });
     if (!lines.length) { msg.textContent = ar() ? 'اختر خط منتجات واحداً على الأقل.' : 'Choose at least one product line.'; return; }
     if (!f.checkValidity()) { msg.textContent = ar() ? 'أكمل الحقول المطلوبة.' : 'Please fill in name, company, email and destination.'; f.reportValidity(); return; }
     var ref = 'ENQ-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
