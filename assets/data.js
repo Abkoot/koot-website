@@ -23,6 +23,20 @@
     if (SPECS.indexOf(p.id) > -1) return 'assets/docs/specs/' + p.id + '.pdf';
     return p.cat === 'fries' ? 'assets/docs/KOOT_Product_Specification.pdf' : '';
   };
+  /* facts printed on the spec sheets (they win over anything else on the site) */
+  var SHEET_CERTS = ['BRCGS', 'HACCP', 'ISO 22000', 'Halal'];
+  var one = function (en, ar) { return { en: en + ' 100%', ar: ar + ' 100%' }; };
+  K.sheet = {
+    'fries-9': { certs: SHEET_CERTS }, 'fries-7': { certs: SHEET_CERTS }, 'fries-coated': { certs: [] },
+    broccoli: { certs: SHEET_CERTS, ing: one('Broccoli', 'بروكلي') },
+    'green-peas': { certs: SHEET_CERTS, ing: one('Green peas', 'بازلاء خضراء') },
+    'green-beans': { certs: SHEET_CERTS, ing: one('Green beans', 'فاصوليا خضراء') },
+    sweetcorn: { certs: SHEET_CERTS, ing: one('Sweet corn kernels', 'حبات ذرة حلوة') },
+    'veg-3way': { certs: SHEET_CERTS, ing: { en: 'Carrot cubes 60%, cut green beans 20%, peas 20%', ar: 'مكعبات جزر 60%، فاصوليا خضراء مقطعة 20%، بازلاء 20%' } },
+    spinach: { certs: SHEET_CERTS, ing: one('Spinach', 'سبانخ') },
+    moloukhia: { certs: SHEET_CERTS, ing: one('Minced moloukhia', 'ملوخية مفرومة') },
+    strawberries: { certs: SHEET_CERTS, ing: one('Strawberries', 'فراولة'), extra: { en: ', preservative free', ar: '، خالية من المواد الحافظة' } }
+  };
   K.extraSpecs = [
     { cat: 'vegetables', id: 'cauliflower', en: 'Cauliflower', ar: 'قرنبيط' },
     { cat: 'vegetables', id: 'dry-peas', en: 'Dry Peas', ar: 'بازلاء جافة' }
