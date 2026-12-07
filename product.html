@@ -30,7 +30,7 @@
         <p class="pill-note" data-ar="أخبرنا بالكميات ووجهة الشحن، وسيرد عليك فريق المبيعات بالأسعار ومدة التوريد.">Tell us volumes and destination; our sales team replies with pricing and lead time.</p>
         <div class="certs">
           <span class="certs-l" data-ar="الشهادات">Certifications</span>
-          <ul class="cert-list"><li>BRCGS</li><li>ISO 22000</li><li>ISO 9001</li><li>ISO 14001</li><li>ISO 45001</li><li>HACCP</li><li data-ar="حلال">Halal · <span lang="ar">حلال</span></li></ul>
+          <ul class="cert-list"><li>BRCGS</li><li>HACCP</li><li>ISO 9001</li><li>ISO 22000</li></ul>
         </div>
       </div>
     </div>
@@ -138,8 +138,6 @@
       return '<article class="pcard" style="--accent:' + c.accent + '" data-reveal="' + (i + 1) + '"><a class="pcard-art" href="product.html?p=' + x.id + '"><img src="' + K.src(x.image, 600) + '" alt="' + x.en + '" loading="lazy" width="450" height="600"></a><div class="pcard-body"><h3><a href="product.html?p=' + x.id + '">' + nm(x) + '</a></h3><div class="meta">' + K.packs(x).map(function (s) { return '<span dir="ltr">' + s + '</span>'; }).join('') + '</div></div><div class="pcard-act"><a class="btn btn--sm" href="product.html?p=' + x.id + '">' + (ar() ? 'التفاصيل' : 'View details') + '</a></div></article>';
     }).join('');
     $('#prep').hidden = !isFries;
-    var shc = SH[p.id];
-    if (shc) { $('.certs').hidden = !shc.certs.length; $('.cert-list').innerHTML = shc.certs.map(function (c) { return c === 'Halal' ? '<li data-ar="حلال">Halal · <span lang="ar">حلال</span></li>' : '<li>' + c + '</li>'; }).join(''); }
     var dl = [];
     var spec = K.spec(p);
     if (isFries && !isCoated) dl.push('<a class="btn-row" href="' + spec + '" target="_blank" rel="noopener"><span>' + (ar() ? 'ورقة مواصفات البطاطس المقلية' : 'French fries specification sheet') + '</span><small>PDF · EN</small></a>');
@@ -165,13 +163,9 @@
       [ar() ? 'المنشأ' : 'Origin', K.tr(v.origin)],
       [ar() ? 'التخزين' : 'Storage', isFries || SH[p.id] ? (ar() ? 'مجمد عند <span dir="ltr">−18 °م</span> أو أقل' : 'Frozen, −18 °C or below') : K.tr(v.storage)],
       [ar() ? 'مدة الصلاحية' : 'Shelf life', K.shelf(p)],
-      [ar() ? 'الشهادات' : 'Certifications', 'BRCGS · <span dir="ltr">ISO 22000 · ISO 9001 · ISO 14001 · ISO 45001</span> · HACCP · ' + (ar() ? 'حلال' : 'Halal (حلال)')]
+      [ar() ? 'الشهادات' : 'Certifications', 'BRCGS · HACCP · <span dir="ltr">ISO 9001 · ISO 22000</span>']
     ];
     var sh = SH[p.id];
-    if (sh) {
-      if (sh.certs.length) rows[rows.length - 1][1] = sh.certs.map(function (c) { return c === 'Halal' ? (ar() ? 'حلال' : 'Halal (حلال)') : '<span dir="ltr">' + c + '</span>'; }).join(' · ');
-      else rows.pop();
-    }
     if (isCoated) rows.push([ar() ? 'المكونات' : 'Ingredients', ar() ? 'بطاطس، زيت دوار الشمس مكرر، نشا بطاطس معدّل، دقيق أرز، ملح، ديكسترين البطاطس، مالتوديكسترين، عوامل رفع، صمغ الزانثان، ألوان طبيعية (مستخلص البابريكا، الكركمين)' : 'Potatoes, refined sunflower oil, modified potato starch, rice flour, salt, potato dextrin, maltodextrin, raising agents, xanthan gum, colourings (paprika extract, curcumin)'], [ar() ? 'مسببات الحساسية' : 'Allergens', ar() ? 'لا توجد في المنتج. يتم التعامل مع الغلوتين والحليب في المصنع' : 'None in the product. Gluten and milk are handled in the factory']);
     else if (isFries) rows.push([ar() ? 'المكونات' : 'Ingredients', ar() ? 'بطاطس، زيت نباتي (للقلي المسبق عند الاقتضاء)' : 'Potatoes, vegetable oil (for pre-frying if applicable)'], [ar() ? 'مسببات الحساسية' : 'Allergens', ar() ? 'خالية من مسببات الحساسية' : 'Free from allergens']);
     else if (sh && sh.ing) rows.push([ar() ? 'المكونات' : 'Ingredients', ar() ? sh.ing.ar : sh.ing.en], [ar() ? 'مسببات الحساسية' : 'Allergens', (ar() ? 'خالية من مسببات الحساسية، خالية من الكائنات المعدلة وراثياً' : 'Free from allergens, GMO free') + (sh.extra ? (ar() ? sh.extra.ar : sh.extra.en) : '')]);
