@@ -1011,7 +1011,7 @@ window.KOOT_DATA = {
    "ar": "روبيان نيئ مقشر بالذيل",
    "image": "assets/img/products/raw-peeled-shrimp-tail-on-medium-1-kg",
    "origin": [
-    "Egypt"
+    "India"
    ],
    "storage": "Frozen",
    "shelf_life_months": 24,
@@ -1026,7 +1026,7 @@ window.KOOT_DATA = {
      "gross_carton_kg": 10,
      "label": "Medium",
      "label_ar": "متوسط",
-     "origin": "Egypt",
+     "origin": "India",
      "storage": "Frozen",
      "packaging": "Transparent bag",
      "image": "assets/img/products/raw-peeled-shrimp-tail-on-medium-1-kg",
@@ -1043,7 +1043,7 @@ window.KOOT_DATA = {
      "gross_carton_kg": 10,
      "label": "Large",
      "label_ar": "كبير",
-     "origin": "Egypt",
+     "origin": "India",
      "storage": "Frozen",
      "packaging": "Transparent bag",
      "image": "assets/img/products/raw-peeled-shrimp-tail-on-large-1-kg",
@@ -1060,7 +1060,7 @@ window.KOOT_DATA = {
      "gross_carton_kg": 10,
      "label": "Extra Large",
      "label_ar": "كبير جدًا",
-     "origin": "Egypt",
+     "origin": "India",
      "storage": "Frozen",
      "packaging": "Transparent bag",
      "image": "assets/img/products/raw-peeled-shrimp-tail-on-extra-large-1-kg",
@@ -1077,7 +1077,7 @@ window.KOOT_DATA = {
      "gross_carton_kg": 10,
      "label": "Jumbo",
      "label_ar": "جامبو",
-     "origin": "Egypt",
+     "origin": "India",
      "storage": "Frozen",
      "packaging": "Transparent bag",
      "image": "assets/img/products/raw-peeled-shrimp-tail-on-jumbo-1-kg",
@@ -1093,7 +1093,7 @@ window.KOOT_DATA = {
    "ar": "روبيان نيئ مقشر بدون ذيل",
    "image": "assets/img/products/raw-peeled-shrimp-tail-off-medium-1-kg",
    "origin": [
-    "Egypt"
+    "India"
    ],
    "storage": "Frozen",
    "shelf_life_months": 24,
@@ -1108,7 +1108,7 @@ window.KOOT_DATA = {
      "gross_carton_kg": 10,
      "label": "Medium",
      "label_ar": "متوسط",
-     "origin": "Egypt",
+     "origin": "India",
      "storage": "Frozen",
      "packaging": "Transparent bag",
      "image": "assets/img/products/raw-peeled-shrimp-tail-off-medium-1-kg",
@@ -1125,7 +1125,7 @@ window.KOOT_DATA = {
      "gross_carton_kg": 10,
      "label": "Large",
      "label_ar": "كبير",
-     "origin": "Egypt",
+     "origin": "India",
      "storage": "Frozen",
      "packaging": "Transparent bag",
      "image": "assets/img/products/raw-peeled-shrimp-tail-off-large-1-kg",
@@ -1142,7 +1142,7 @@ window.KOOT_DATA = {
      "gross_carton_kg": 10,
      "label": "Extra Large",
      "label_ar": "كبير جدًا",
-     "origin": "Egypt",
+     "origin": "India",
      "storage": "Frozen",
      "packaging": "Transparent bag",
      "image": "assets/img/products/raw-peeled-shrimp-tail-off-extra-large-1-kg",
@@ -1159,7 +1159,7 @@ window.KOOT_DATA = {
      "gross_carton_kg": 10,
      "label": "Jumbo",
      "label_ar": "جامبو",
-     "origin": "Egypt",
+     "origin": "India",
      "storage": "Frozen",
      "packaging": "Transparent bag",
      "image": "assets/img/products/raw-peeled-shrimp-tail-off-jumbo-1-kg",
@@ -1175,7 +1175,7 @@ window.KOOT_DATA = {
    "ar": "روبيان للطبخ",
    "image": "assets/img/products/cooking-shrimp-1-kg",
    "origin": [
-    "Egypt"
+    "India"
    ],
    "storage": "Frozen",
    "shelf_life_months": 24,
@@ -1190,7 +1190,7 @@ window.KOOT_DATA = {
      "gross_carton_kg": 10,
      "label": "",
      "label_ar": "",
-     "origin": "Egypt",
+     "origin": "India",
      "storage": "Frozen",
      "packaging": "Transparent bag",
      "image": "assets/img/products/cooking-shrimp-1-kg",
