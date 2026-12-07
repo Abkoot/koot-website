@@ -1027,3 +1027,7 @@ h2{letter-spacing:-.04em}
   .hv::before,[dir=rtl] .hv::before{inset:auto 0 0;width:auto;height:22%;background:linear-gradient(rgba(248,243,231,0),var(--cream))}
 }
 .hdr.hdr--film{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(250,245,234,.94)}
+/* the glow behind the hero: no blur filter, and drift without scaling, so it never has to be
+   re-rendered while scrolling (a 30px blur on a hero-sized layer stuttered on the way back up) */
+.hero::before{filter:none;will-change:transform;animation-name:aura2;background:radial-gradient(42% 46% at 72% 38%,rgba(106,190,140,.26),rgba(106,190,140,0) 72%),radial-gradient(34% 40% at 18% 70%,rgba(227,145,77,.15),rgba(227,145,77,0) 72%)}
+@keyframes aura2{to{transform:translate3d(3%,-4%,0)}}
