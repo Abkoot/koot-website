@@ -111,7 +111,7 @@
   var q = new URLSearchParams(location.search);
   var p = K.byId(q.get('p')) || K.byId('fries-9'), cat = K.cat(p.cat);
   var vi = Math.max(0, p.variants.findIndex(function (v) { return v.sku === q.get('v'); }));
-  var isFries = p.cat === 'fries';
+  var isFries = p.cat === 'fries', isCoated = p.id === 'fries-coated';
   function ar() { return K.lang === 'ar'; }
   function nm(x) { return ar() ? x.ar : x.en; }
   function vlabel(v) { return ar() ? (v.label_ar || v.pack_ar) : (v.label || v.pack); }
@@ -140,7 +140,7 @@
     $('#prep').hidden = !isFries;
     var dl = [];
     var spec = K.spec(p);
-    if (isFries) dl.push('<a class="btn-row" href="' + spec + '" target="_blank" rel="noopener"><span>' + (ar() ? 'ورقة مواصفات البطاطس المقلية' : 'French fries specification sheet') + '</span><small>PDF · EN</small></a>');
+    if (isFries && !isCoated) dl.push('<a class="btn-row" href="' + spec + '" target="_blank" rel="noopener"><span>' + (ar() ? 'ورقة مواصفات البطاطس المقلية' : 'French fries specification sheet') + '</span><small>PDF · EN</small></a>');
     else if (spec) dl.push('<a class="btn-row" href="' + spec + '" target="_blank" rel="noopener"><span>' + (ar() ? 'ورقة مواصفات ' + p.ar : p.en + ' specification sheet') + '</span><small>PDF · EN</small></a>');
     else dl.push('<a class="btn-row" href="resources.html#specs"><span>' + (ar() ? 'ورقة المواصفات' : 'Specification sheet') + '</span><small>' + (ar() ? 'الموارد' : 'RESOURCES') + '</small></a>');
     dl.push('<a class="btn-row" data-photo download><span>' + (ar() ? 'صورة العبوة' : 'Pack photo') + '</span><small>WEBP</small></a>');
@@ -165,13 +165,15 @@
       [ar() ? 'مدة الصلاحية' : 'Shelf life', K.shelf(p)],
       [ar() ? 'الشهادات' : 'Certifications', 'BRCGS · <span dir="ltr">ISO 22000 · ISO 9001 · ISO 14001 · ISO 45001</span> · HACCP · ' + (ar() ? 'حلال' : 'Halal (حلال)')]
     ];
-    if (isFries) rows.push([ar() ? 'المكونات' : 'Ingredients', ar() ? 'بطاطس، زيت نباتي (للقلي المسبق عند الاقتضاء)' : 'Potatoes, vegetable oil (for pre-frying if applicable)'], [ar() ? 'مسببات الحساسية' : 'Allergens', ar() ? 'خالية من مسببات الحساسية' : 'Free from allergens']);
+    if (isCoated) rows.push([ar() ? 'المكونات' : 'Ingredients', ar() ? 'بطاطس، زيت دوار الشمس مكرر، نشا بطاطس معدّل، دقيق أرز، ملح، ديكسترين البطاطس، مالتوديكسترين، عوامل رفع، صمغ الزانثان، ألوان طبيعية (مستخلص البابريكا، الكركمين)' : 'Potatoes, refined sunflower oil, modified potato starch, rice flour, salt, potato dextrin, maltodextrin, raising agents, xanthan gum, colourings (paprika extract, curcumin)'], [ar() ? 'مسببات الحساسية' : 'Allergens', ar() ? 'لا توجد في المنتج. يتم التعامل مع الغلوتين والحليب في المصنع' : 'None in the product. Gluten and milk are handled in the factory']);
+    else if (isFries) rows.push([ar() ? 'المكونات' : 'Ingredients', ar() ? 'بطاطس، زيت نباتي (للقلي المسبق عند الاقتضاء)' : 'Potatoes, vegetable oil (for pre-frying if applicable)'], [ar() ? 'مسببات الحساسية' : 'Allergens', ar() ? 'خالية من مسببات الحساسية' : 'Free from allergens']);
     else rows.push([ar() ? 'المكونات ومسببات الحساسية' : 'Ingredients and allergens', soft]);
     $('.specs tbody').innerHTML = rows.map(function (r) { return '<tr><th>' + r[0] + '</th><td>' + r[1] + '</td></tr>'; }).join('');
     $('.opts tbody').innerHTML = p.variants.map(function (x, i) {
       return '<tr class="' + (i === vi ? 'on' : '') + '"><td dir="ltr">' + x.sku + '</td><td>' + (x.label ? vlabel(x) : '—') + '</td><td dir="ltr">' + pk(x) + '</td><td dir="ltr">' + x.net_carton_kg + ' / ' + x.gross_carton_kg + ' kg</td><td>' + K.tr(x.origin) + '</td><td>' + (p.variants.length > 1 ? '<button type="button" data-vi="' + i + '">' + (ar() ? 'عرض' : 'View') + '</button>' : '') + '</td></tr>';
     }).join('');
-    if (isFries) $('.u-fry').innerHTML = (ar() ? 'من المجمّد مباشرة في زيت ساخن عند ' : 'Straight from frozen in hot oil at ') + '<span dir="ltr">170–180 °' + (ar() ? 'م' : 'C') + '</span>' + (ar() ? ' لمدة ' : ' for ') + fryTime(v) + (ar() ? ' حتى تصبح ذهبية ومقرمشة.' : ' until golden and crisp.');
+    if (isCoated) $('.u-fry').innerHTML = (ar() ? 'من المجمّد مباشرة في زيت مسخّن مسبقاً عند ' : 'Straight from frozen in oil preheated to ') + '<span dir="ltr">175 °' + (ar() ? 'م' : 'C') + '</span>' + (ar() ? ' لمدة 3–4 دقائق.' : ' for 3–4 minutes.');
+    else if (isFries) $('.u-fry').innerHTML = (ar() ? 'من المجمّد مباشرة في زيت ساخن عند ' : 'Straight from frozen in hot oil at ') + '<span dir="ltr">170–180 °' + (ar() ? 'م' : 'C') + '</span>' + (ar() ? ' لمدة ' : ' for ') + fryTime(v) + (ar() ? ' حتى تصبح ذهبية ومقرمشة.' : ' until golden and crisp.');
     var photo = $('[data-photo]'); if (photo) photo.href = K.src(v.image, 1200);
     $('.s-name').textContent = nm(p); $('.s-meta').textContent = (v.label ? v.label + ' · ' : '') + v.pack;
     [$('.main-add'), $('.stick-add')].forEach(function (b) { b.dataset.addcat = p.cat; });

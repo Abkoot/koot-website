@@ -16,12 +16,12 @@
   K.list = D.products;
   K.byId = function (id) { return K.list.find(function (p) { return p.id === id; }); };
 
-  /* spec sheets live at assets/docs/specs/<product id>.pdf; fries share the master sheet.
+  /* spec sheets live at assets/docs/specs/<product id>.pdf; plain fries share the master sheet.
      extra: sheets for lines not in the catalogue yet, shown on the resources page only */
-  var SPECS = ['broccoli', 'green-peas', 'green-beans', 'sweetcorn', 'veg-3way', 'spinach', 'moloukhia', 'strawberries'];
+  var SPECS = ['fries-coated', 'broccoli', 'green-peas', 'green-beans', 'sweetcorn', 'veg-3way', 'spinach', 'moloukhia', 'strawberries'];
   K.spec = function (p) {
-    if (p.cat === 'fries') return 'assets/docs/KOOT_Product_Specification.pdf';
-    return SPECS.indexOf(p.id) > -1 ? 'assets/docs/specs/' + p.id + '.pdf' : '';
+    if (SPECS.indexOf(p.id) > -1) return 'assets/docs/specs/' + p.id + '.pdf';
+    return p.cat === 'fries' ? 'assets/docs/KOOT_Product_Specification.pdf' : '';
   };
   K.extraSpecs = [
     { cat: 'vegetables', id: 'cauliflower', en: 'Cauliflower', ar: 'قرنبيط' },
