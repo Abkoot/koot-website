@@ -97,16 +97,30 @@
 (function () {
   var K = KOOT;
 
-  /* hero: silent film that plays once and holds on its last frame (the full spread) */
+  /* hero: silent film that plays once and holds on its last frame (the full spread).
+     The still photo stays up until frames are really moving, so a blocked or stalled video never leaves a blank box. */
   (function () {
     var hv = document.querySelector('.hv'), v = hv.querySelector('video');
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData)) return;
-    v.addEventListener('playing', function () { hv.classList.add('has-video'); });
-    v.addEventListener('error', function () { v.remove(); }, true);
+    var shown = false, gone = false;
+    function drop() { if (gone) return; gone = true; hv.classList.remove('has-video'); v.remove(); off(); }
+    function show() { if (!shown && !gone && v.currentTime > 0.05) { shown = true; hv.classList.add('has-video'); } }
+    function kick() { if (gone || v.ended) return; var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+    /* autoplay can be refused (iOS Low Power Mode, battery savers, tabs opened in the background): try again on the first touch, scroll or return to the tab */
+    var nudges = ['touchstart', 'pointerdown', 'scroll', 'keydown'];
+    function nudge() { if (shown || gone) return off(); kick(); }
+    function vis() { if (!document.hidden) nudge(); }
+    function off() { nudges.forEach(function (e) { removeEventListener(e, nudge, true); }); document.removeEventListener('visibilitychange', vis); }
+    nudges.forEach(function (e) { addEventListener(e, nudge, { capture: true, passive: true }); });
+    document.addEventListener('visibilitychange', vis);
+    v.muted = true; v.defaultMuted = true; v.playsInline = true; v.setAttribute('webkit-playsinline', '');
+    v.addEventListener('timeupdate', show);
+    v.addEventListener('canplay', kick);
+    v.addEventListener('ended', off);
+    v.addEventListener('error', drop, true);
     var src = document.createElement('source'); src.src = v.dataset.src; src.type = 'video/mp4';
-    src.addEventListener('error', function () { v.remove(); });
-    v.appendChild(src); v.preload = 'auto'; v.load();
-    var p = v.play(); if (p && p.catch) p.catch(function () {});
+    src.addEventListener('error', drop);
+    v.appendChild(src); v.preload = 'auto'; v.load(); kick();
   })();
 
   var foodPhoto = { fries: 'fries-closeup', vegetables: 'veg-bowl', fruits: 'table-fruits', seafood: 'table-shrimp', sauces: 'table-sauces', pickles: 'table-pickles' };
@@ -141,12 +155,13 @@
   ['pointerleave', 'focusout'].forEach(function (ev) { ot.addEventListener(ev, run); });
   document.addEventListener('koot:lang', table); table(); run();
 
+  var shelfNear = !('IntersectionObserver' in window);
   function shelf() {
     /* row 1: fries and vegetables; row 2 starts at fruits */
     var half = K.list.findIndex(function (p) { return p.cat === 'fruits'; }); if (half < 1) half = Math.ceil(K.list.length / 2);
     document.querySelectorAll('.mq-track').forEach(function (t) {
       var items = +t.dataset.row ? K.list.slice(half) : K.list.slice(0, half);
-      var h = items.map(function (p) { return '<a class="mq-card" href="product.html?p=' + p.id + '"><img src="' + K.src(p.image, 600) + '" alt="" loading="lazy" width="144" height="176"><span>' + (K.lang === 'ar' ? p.ar : p.en) + '</span></a>'; }).join('');
+      var h = items.map(function (p) { return '<a class="mq-card" href="product.html?p=' + p.id + '"><img ' + (shelfNear ? 'src' : 'data-src') + '="' + K.src(p.image, 600) + '" alt="" decoding="async" width="144" height="176"><span>' + (K.lang === 'ar' ? p.ar : p.en) + '</span></a>'; }).join('');
       t.innerHTML = h + h.replace(/<a /g, '<a tabindex="-1" aria-hidden="true" ');
     });
   }
@@ -155,32 +170,86 @@
   document.querySelectorAll('.nums [data-n]').forEach(function (e) { e.dataset.countTo = n[e.dataset.n]; e.textContent = n[e.dataset.n]; });
   document.addEventListener('koot:lang', shelf); shelf();
 
+  /* the shelf rows: moved with a transform. Drag or swipe sideways to browse (with a flick of momentum), vertical swipes still scroll the page */
   (function () {
+    var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es, io) {
+      if (!es[0].isIntersecting) return;
+      shelfNear = true; io.disconnect();
+      document.querySelectorAll('.mq img[data-src]').forEach(function (i) { i.src = i.dataset.src; i.removeAttribute('data-src'); });
+    }, { rootMargin: '900px 0px' }).observe(document.querySelector('.shelf'));
+
     document.querySelectorAll('.mq').forEach(function (m) {
-      var down = false, sx = 0, sl = 0, moved = false;
-      function wrap() { var t = m.firstElementChild, half = (t.scrollWidth + 16) / 2; if (m.scrollLeft >= half) m.scrollLeft -= half; else if (m.scrollLeft <= 0) m.scrollLeft += half; }
-      m.addEventListener('scroll', wrap, { passive: true });
-      setTimeout(function () { var h = (m.firstElementChild.scrollWidth + 16) / 2; m.scrollLeft = m.classList.contains('mq--rev') ? h - 1 : h / 2; }, 0);   /* reverse row opens with its first card (fruits) at the start */
-      m.addEventListener('pointerdown', function (e) { if (e.pointerType === 'touch') return; down = true; moved = false; sx = e.clientX; sl = m.scrollLeft; });
-      addEventListener('pointermove', function (e) { if (!down) return; var d = e.clientX - sx; if (Math.abs(d) > 4) { moved = true; m.classList.add('drag'); } if (moved) m.scrollLeft = sl - d; });
-      addEventListener('pointerup', function () { down = false; m.classList.remove('drag'); });
-      m.addEventListener('click', function (e) { if (moved) { e.preventDefault(); moved = false; } }, true);
-      var rev = m.classList.contains('mq--rev'), speed = rev ? -0.4 : 0.5, idle = 0, pos = null;
-      function hold() { idle = performance.now() + 2000; pos = null; }
-      ['pointerdown', 'wheel', 'touchstart', 'touchmove', 'focusin'].forEach(function (ev) { m.addEventListener(ev, hold, { passive: true }); });
+      var t = m.firstElementChild, rev = m.classList.contains('mq--rev');
+      var speed = reduce ? 0 : (rev ? -24 : 30);              /* px per second */
+      var half = 0, x = 0, v = 0, idle = 0, drag = null, moved = false, seen = true, last = 0, dirty = true;
+      function measure() {
+        var h = (t.scrollWidth + 16) / 2;
+        if (h > 0 && h !== half) { x = half ? x / half * h : (rev ? 0 : h / 2); half = h; dirty = true; }
+      }
+      function paint() {
+        if (half) { x %= half; if (x < 0) x += half; }
+        t.style.transform = 'translate3d(' + (-x).toFixed(2) + 'px,0,0)'; dirty = false;
+      }
+      function hold(ms) { idle = performance.now() + (ms || 2000); }
+
+      m.addEventListener('pointerdown', function (e) {
+        if (e.button) return;
+        drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, x0: x, lx: e.clientX, lt: e.timeStamp, on: false };
+        v = 0; moved = false; hold();
+      });
+      m.addEventListener('pointermove', function (e) {
+        if (e.pointerType === 'mouse') hold();
+        if (!drag || e.pointerId !== drag.id) return;
+        var dx = e.clientX - drag.sx;
+        if (!drag.on) {
+          if (Math.abs(dx) < 6) return;
+          if (Math.abs(e.clientY - drag.sy) > Math.abs(dx)) { drag = null; return; }   /* a vertical swipe: leave it to the page */
+          drag.on = moved = true; drag.x0 += dx; m.classList.add('drag');
+          try { m.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        var dt = e.timeStamp - drag.lt;
+        if (dt > 0) v = 0.7 * ((drag.lx - e.clientX) / dt * 1000) + 0.3 * v;
+        drag.lx = e.clientX; drag.lt = e.timeStamp;
+        x = drag.x0 - dx; paint(); hold();
+      });
+      function end(e) {
+        if (!drag || e.pointerId !== drag.id) return;
+        if (!drag.on || e.type === 'pointercancel' || e.timeStamp - drag.lt > 90) v = 0;
+        v = Math.max(-4000, Math.min(4000, v));
+        drag = null; m.classList.remove('drag'); hold();
+      }
+      m.addEventListener('pointerup', end);
+      m.addEventListener('pointercancel', end);
+      m.addEventListener('lostpointercapture', end);
+      m.addEventListener('dragstart', function (e) { e.preventDefault(); });
+      m.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
       m.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') hold(); });
-      m.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') hold(); });
-      var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      (function step() {
-        if (!reduce && !down && performance.now() > idle) {
-          /* keep our own position and wrap it here: the reverse row used to sit at 0, where scrolling back does nothing and no scroll event fires */
-          var half = (m.firstElementChild.scrollWidth + 16) / 2;
-          if (pos === null || Math.abs(m.scrollLeft - pos) > 40) pos = m.scrollLeft;
-          pos += speed; if (pos <= 0) pos += half; else if (pos >= half) pos -= half;
-          m.scrollLeft = pos;
+      m.addEventListener('wheel', function (e) {
+        if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+        e.preventDefault(); v = 0; x += e.deltaX; paint(); hold();
+      }, { passive: false });
+      /* keyboard: bring the focused card to the middle and pause while focus is inside */
+      m.addEventListener('focusin', function (e) {
+        var a = e.target.closest('.mq-card'); m.scrollLeft = 0;
+        if (a) { v = 0; x = a.offsetLeft - (m.clientWidth - a.offsetWidth) / 2; paint(); }
+        hold(1e9);
+      });
+      m.addEventListener('focusout', function () { hold(); });
+
+      if ('ResizeObserver' in window) new ResizeObserver(measure).observe(t); else addEventListener('resize', measure);
+      if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[0].isIntersecting; }).observe(m);
+      measure(); paint();
+
+      (function step(now) {
+        var dt = Math.min(now - (last || now), 50) / 1000; last = now;
+        if (seen && !(drag && drag.on)) {
+          if (Math.abs(v) > 8) { x += v * dt; v *= Math.pow(0.04, dt); hold(); dirty = true; }
+          else if (now > idle && speed) { v = 0; x += speed * dt; dirty = true; }
+          if (dirty) paint();
         }
         requestAnimationFrame(step);
-      })();
+      })(performance.now());
     });
   })();
   K.boot(); if (K.countUp) K.countUp();
