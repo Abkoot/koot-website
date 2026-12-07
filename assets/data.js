@@ -19,7 +19,10 @@
   /* spec sheets live at assets/docs/specs/<product id>.pdf; plain fries share the master sheet.
      extra: sheets for lines not in the catalogue yet, shown on the resources page only */
   var SPECS = ['fries-coated', 'broccoli', 'green-peas', 'green-beans', 'sweetcorn', 'veg-3way', 'spinach', 'moloukhia', 'strawberries'];
+  var SPEC_FILE = { 'okra-extra-zero': 'okra', 'okra-zero': 'okra', 'okra-fine': 'okra', 'okra-one': 'okra' };
+  SPECS = SPECS.concat(['carrots-peas']);
   K.spec = function (p) {
+    if (SPEC_FILE[p.id]) return 'assets/docs/specs/' + SPEC_FILE[p.id] + '.pdf';
     if (SPECS.indexOf(p.id) > -1) return 'assets/docs/specs/' + p.id + '.pdf';
     return p.cat === 'fries' ? 'assets/docs/KOOT_Product_Specification.pdf' : '';
   };
@@ -35,6 +38,11 @@
     'veg-3way': { certs: SHEET_CERTS, ing: { en: 'Carrot cubes 60%, cut green beans 20%, peas 20%', ar: 'مكعبات جزر 60%، فاصوليا خضراء مقطعة 20%، بازلاء 20%' } },
     spinach: { certs: SHEET_CERTS, ing: one('Spinach', 'سبانخ') },
     moloukhia: { certs: SHEET_CERTS, ing: one('Minced moloukhia', 'ملوخية مفرومة') },
+    'okra-extra-zero': { certs: [], ing: one('Fresh green okra', 'بامية خضراء طازجة') },
+    'okra-zero': { certs: [], ing: one('Fresh green okra', 'بامية خضراء طازجة') },
+    'okra-fine': { certs: [], ing: one('Fresh green okra', 'بامية خضراء طازجة') },
+    'okra-one': { certs: [], ing: one('Fresh green okra', 'بامية خضراء طازجة') },
+    'carrots-peas': { certs: [], ing: { en: 'Carrots 60%, peas 40%', ar: 'جزر 60%، بازلاء 40%' } },
     strawberries: { certs: SHEET_CERTS, ing: one('Strawberries', 'فراولة'), extra: { en: ', preservative free', ar: '، خالية من المواد الحافظة' } }
   };
   K.extraSpecs = [
