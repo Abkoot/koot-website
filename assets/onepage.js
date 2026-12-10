@@ -115,15 +115,44 @@ KOOT.onepage = function () {
   var pop = document.querySelector('.pop');
   K.openProduct = function (id) {
     var p = K.byId(id); if (!p) return;
-    var spec = K.spec(p);
-    pop.innerHTML = '<button class="pop-x" type="button" aria-label="Close">×</button><div class="pop-photo"><img src="' + K.src(p.image, 600) + '" alt="' + esc(p.en) + '"></div><div class="pop-body"><span class="eyebrow">' + K.cat(p.cat).en + '</span><h3>' + p.en + '</h3>' +
+    var spec = K.spec(p), SH = K.sheet || {}, sh = SH[p.id], fries = p.cat === 'fries', coated = p.id === 'fries-coated';
+    pop.dataset.id = id;
+    pop.innerHTML = '<div class="pop-xw"><button class="pop-x" type="button" aria-label="Close">×</button></div>' +
+      '<div class="pop-top"><div class="pop-photo"><img alt="' + esc(p.en) + '"></div><div class="pop-body"><span class="eyebrow">' + K.cat(p.cat).en + '</span><h3>' + p.en + '</h3>' +
       '<table><thead><tr><th>Item code</th><th>Option</th><th>Pack</th><th>Origin</th></tr></thead><tbody>' + p.variants.map(function (v) {
         return '<tr><td>' + v.sku + '</td><td>' + (v.label || '—') + '</td><td>' + v.pack + '</td><td>' + v.origin + '</td></tr>';
-      }).join('') + '</tbody></table><p>Shelf life ' + K.shelf(p) + '</p><div class="btns"><button class="btn btn--orange btn--sm" type="button" data-addcat="' + p.cat + '" data-addp="' + p.id + '">Enquire about this product</button>' +
-      (spec ? '<a class="btn btn--ghost btn--sm" href="' + spec + '" target="_blank" rel="noopener">Specification sheet (PDF)</a>' : '') + '</div></div>';
-    pop.showModal();
+      }).join('') + '</tbody></table><p>Shelf life ' + K.shelf(p) + '</p><div class="btns"><button class="btn btn--orange btn--sm" type="button" data-addcat="' + p.cat + '" data-addp="' + p.id + '">Enquire about this product</button></div></div></div>' +
+      '<div class="pop-sec"><span class="eyebrow">Pack options</span><h2>Everything <em>we offer.</em></h2><div class="tbl-wrap"><table class="opts"><thead><tr><th>Item code</th><th>Option</th><th>Pack</th><th>Carton (net / gross)</th><th>Origin</th><th></th></tr></thead><tbody>' + p.variants.map(function (v, i) {
+        return '<tr data-row="' + i + '"><td>' + v.sku + '</td><td>' + (v.label || '—') + '</td><td>' + v.pack + '</td><td>' + v.net_carton_kg + ' / ' + v.gross_carton_kg + ' kg</td><td>' + v.origin + '</td><td>' + (p.variants.length > 1 ? '<button class="chip" type="button" data-pv="' + i + '">View</button>' : '') + '</td></tr>';
+      }).join('') + '</tbody></table></div></div>' +
+      '<div class="pop-sec"><span class="eyebrow">Specifications</span><h2>Every <em>detail.</em></h2><p class="lead">The details update with the option you choose.</p><table class="specs"><tbody></tbody></table></div>' +
+      '<div class="pop-sec pop-sec--dl"><span class="eyebrow">Downloads</span><h2>Take it <em>with you.</em></h2><div class="dl">' +
+      (spec ? '<a class="btn-row" href="' + spec + '" target="_blank" rel="noopener"><span>' + esc(fries && !coated ? 'French fries' : p.en) + ' specification sheet</span><small>PDF · EN</small></a>'
+        : '<a class="btn-row" href="#contact" data-spec="' + p.id + '"><span>Request the specification sheet</span><small>ENQUIRY</small></a>') +
+      '<a class="btn-row pop-photo-dl" target="_blank" rel="noopener"><span>Pack photo</span><small>WEBP</small></a></div></div>';
+    function show(i) {
+      var v = p.variants[i];
+      pop.querySelectorAll('[data-pv]').forEach(function (b, k) { b.setAttribute('aria-pressed', k === i); });
+      pop.querySelectorAll('[data-row]').forEach(function (r, k) { r.classList.toggle('on', k === i); });
+      pop.querySelector('.pop-photo img').src = K.src(v.image || p.image, 600);
+      pop.querySelector('.pop-photo-dl').href = K.src(v.image || p.image, 1200);
+      var rows = [['Item code', v.sku], ['Pack', v.pack + (v.packaging ? ' · ' + v.packaging : '')],
+        ['Carton weight (net / gross)', v.net_carton_kg + ' / ' + v.gross_carton_kg + ' kg'], ['Origin', v.origin],
+        ['Storage', fries || sh ? 'Frozen, −18 °C or below' : (v.storage || '—')], ['Shelf life', K.shelf(p)],
+        ['Certifications', 'BRCGS · HACCP · ISO 9001 · ISO 22000']];
+      if (coated) rows.push(['Ingredients', 'Potatoes, refined sunflower oil, modified potato starch, rice flour, salt, potato dextrin, maltodextrin, raising agents, xanthan gum, colourings (paprika extract, curcumin)'], ['Allergens', 'None in the product. Gluten and milk are handled in the factory']);
+      else if (fries) rows.push(['Ingredients', 'Potatoes, vegetable oil (for pre-frying if applicable)'], ['Allergens', 'Free from allergens']);
+      else if (sh && sh.ing) rows.push(['Ingredients', sh.ing.en], ['Allergens', 'Free from allergens, GMO free' + (sh.extra ? sh.extra.en : '')]);
+      else rows.push(['Ingredients and allergens', spec ? 'Listed in the specification sheet below' : 'In the specification sheet on request']);
+      pop.querySelector('.specs tbody').innerHTML = rows.map(function (r) { return '<tr><th>' + r[0] + '</th><td>' + r[1] + '</td></tr>'; }).join('');
+    }
+    pop._show = show; show(0);
+    pop.showModal(); pop.scrollTop = 0;
   };
-  pop.addEventListener('click', function (e) { if (e.target === pop || e.target.closest('.pop-x, [data-addcat]')) pop.close(); });
+  pop.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-pv]'); if (b) { pop._show(+b.dataset.pv); pop.querySelector('.specs').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    if (e.target === pop || e.target.closest('.pop-x, [data-addcat], [data-spec]')) pop.close();
+  });
   document.addEventListener('click', function (e) {
     var a = e.target.closest('[data-product]');
     if (a) { e.preventDefault(); K.openProduct(a.dataset.product); return; }
