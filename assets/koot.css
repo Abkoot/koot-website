@@ -1094,3 +1094,5 @@ h2{letter-spacing:-.04em}
 .pop .opts th,.pop .opts td{padding:14px 10px 14px 0;white-space:nowrap}
 .pop .opts tr.on td{font-weight:600}.pop .opts .chip{min-height:34px;padding:0 14px}
 .pop .tbl-wrap{overflow-x:auto}
+.pop-body>p{margin:18px 0 0;color:var(--muted)}
+.pop-body .btns{margin-top:28px}
