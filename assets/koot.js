@@ -29,19 +29,21 @@
 
   /* ---------- chrome ---------- */
   var L = K.L;
-  var nav = [['about.html', 'About Koot', 'عن كوت'], ['category.html', 'Products', 'المنتجات'], ['rfq.html', 'Trade enquiry', 'استفسار تجاري'], ['resources.html', 'Resources', 'المصادر']];
+  var home = /(\/|index\.html)$/.test(location.pathname);
+  var nav = [['index.html#about', 'About us', 'من نحن'], ['index.html#range', 'Products', 'المنتجات'], ['index.html#downloads', 'Downloads', 'التنزيلات'], ['index.html#contact', 'Contact us', 'تواصل معنا']];
   doc.body.insertAdjacentHTML('afterbegin',
     '<a class="skip" href="#main">Skip to content</a><header class="hdr"><a class="logo" href="index.html" aria-label="Koot home"><img src="assets/img/koot-logo@2x.png" alt="Koot, food that matters" width="112" height="48" decoding="async"></a>' +
     '<nav class="nav" id="nav" aria-label="Main">' + nav.map(function (n) { return '<a href="' + n[0] + '" data-ar="' + n[2] + '">' + n[1] + '</a>'; }).join('') + '</nav>' +
-    '<div class="tools"><a class="ico" href="category.html#search" aria-label="Search products"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg></a>' +
-        '<a class="selbtn" href="rfq.html">' + L('Contact sales', 'تواصل مع المبيعات') + '</a>' +
+    '<div class="tools"><a class="ico" href="#range" aria-label="Search products"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg></a>' +
+        '<a class="selbtn" href="index.html#contact">' + L('Contact sales', 'تواصل مع المبيعات') + '</a>' +
     '<button class="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><i></i><i></i></button></div></header>');
   doc.body.insertAdjacentHTML('beforeend',
     '<footer class="ftr"><div class="wrap ftr-grid"><div><span class="logo"><img src="assets/img/koot-logo.webp" alt="Koot" width="168" height="72"></span><p class="ftr-line" data-ar="طعام له معنى.">Food that matters.</p><p data-ar="كوت · علامة أغذية من كوت إكسبرت للتجارة العامة ذ.م.م · دبي، الإمارات العربية المتحدة">Koot · a food brand of Koot Expert General Trading LLC · Dubai, United Arab Emirates<br><a href="mailto:sales@koot.ae">sales@koot.ae</a></p></div>' +
-    '<div><h4 data-ar="استكشف">Explore</h4><a href="about.html" data-ar="عن كوت">About Koot</a><a href="category.html" data-ar="المنتجات">Products</a><a href="rfq.html" data-ar="استفسار تجاري">Trade enquiry</a><a href="resources.html" data-ar="المصادر">Resources</a></div>' +
-    '<div><h4 data-ar="كوت">Koot</h4><a href="about.html#contact" data-ar="تواصل معنا">Contact</a></div></div>' +
+    '<div><h4 data-ar="استكشف">Explore</h4>' + nav.map(function (n) { return '<a href="' + n[0] + '" data-ar="' + n[2] + '">' + n[1] + '</a>'; }).join('') + '</div></div>' +
     '<div class="wrap ftr-note"><p data-ar="© 2026 كوت إكسبرت للتجارة العامة ذ.م.م. جميع الحقوق محفوظة.">© 2026 Koot Expert General Trading LLC. All rights reserved.</p><nav class="socials" aria-label="Social media"><a href="https://www.facebook.com/people/KootUAE/100092333833482/" target="_blank" rel="noopener">Facebook</a><a href="https://www.instagram.com/koot.uae/" target="_blank" rel="noopener">Instagram</a><a href="https://www.linkedin.com/company/koot-uae/" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.tiktok.com/@koot.uae" target="_blank" rel="noopener">TikTok</a></nav></div></footer>' +
     '<div class="toast" role="status"></div>');
+
+  if (home) $$('a[href^="index.html#"]').forEach(function (a) { a.setAttribute('href', a.getAttribute('href').slice(10)); });
 
   /* ---------- request for quotation (RFQ) ----------
      The RFQ is a list of SKUs stored in localStorage 'koot-sel' as [{id: <sku>, qty, unit}].
@@ -90,9 +92,9 @@
   doc.addEventListener('click', function (e) {
     var t = e.target.closest('button,a'); if (!t) return;
     if (t.dataset.addcat) {
-      location.href = 'rfq.html' + (t.dataset.addp ? '?p=' + encodeURIComponent(t.dataset.addp) : '') + '#' + t.dataset.addcat;   /* trading site: no basket, the range is pre-ticked on the enquiry form */
+      if (K.enquire) K.enquire(t.dataset.addcat, t.dataset.addp); else location.href = 'index.html#contact';
     }
-    else if (t.hasAttribute('data-tray-open')) location.href = 'rfq.html';
+    else if (t.hasAttribute('data-tray-open')) location.href = 'index.html#contact';
     else if (t.classList.contains('lang')) { K.lang = K.lang === 'ar' ? 'en' : 'ar'; store.set('koot-lang', K.lang); render(); doc.dispatchEvent(new CustomEvent('koot:lang')); }
     else if (t.classList.contains('burger')) { var o = doc.body.classList.toggle('nav-open'); t.setAttribute('aria-expanded', o); }
     else if (t.closest('.nav')) doc.body.classList.remove('nav-open');

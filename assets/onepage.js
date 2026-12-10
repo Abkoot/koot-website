@@ -1,0 +1,142 @@
+/* Single-page behaviour: enquiry form, specification list, product pop-up. */
+KOOT.onepage = function () {
+  var K = KOOT, f = document.querySelector('.enq-form'), box = f.querySelector('.enq-chips');
+  function ar() { return K.lang === 'ar'; }
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+  var picked = {}, prods = {};
+  function draw() {
+    box.innerHTML = K.cats.map(function (c) {
+      return '<label class="enq-chip"><input type="checkbox" name="lines" value="' + c.id + '"' + (picked[c.id] ? ' checked' : '') + '><span>' + (ar() ? c.ar : c.en) + '</span></label>';
+    }).join('');
+    drawProds();
+  }
+  /* Under each ticked line, its products: tick one or a few, or none for the whole range */
+  var pbox = f.querySelector('.enq-prods');
+  function drawProds() {
+    pbox.innerHTML = K.cats.filter(function (c) { return picked[c.id]; }).map(function (c) {
+      var ps = K.list.filter(function (p) { return p.cat === c.id; });
+      return '<div class="enq-pgroup"><p>' + (ar() ? c.ar + ': اختر منتجات محددة أو اتركها فارغة للاستفسار عن الفئة كاملة' : c.en + ': pick specific products, or leave all unticked for the whole range') + '</p><div class="enq-chips">' + ps.map(function (p) {
+        return '<label class="enq-chip enq-chip--sm"><input type="checkbox" name="prods" value="' + p.id + '"' + (prods[p.id] ? ' checked' : '') + '><span>' + (ar() ? p.ar : p.en) + '</span></label>';
+      }).join('') + '</div></div>';
+    }).join('');
+  }
+  box.addEventListener('change', function (e) { picked[e.target.value] = e.target.checked; drawProds(); });
+  pbox.addEventListener('change', function (e) { prods[e.target.value] = e.target.checked; });
+  document.addEventListener('koot:lang', draw);
+
+  /* The enquiry leaves the site as JSON through K.send (see HANDOFF.md). No basket and no quantities per SKU:
+     the sales team replies with an offer. */
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var msg = f.querySelector('.form-msg'), btn = f.querySelector('[type=submit]');
+    if (f.website.value) return;
+    var lines = K.cats.filter(function (c) { return picked[c.id]; }).map(function (c) {
+      var ps = K.list.filter(function (p) { return p.cat === c.id && prods[p.id]; }).map(function (p) { return p.en; });
+      return c.en + (ps.length ? ' (' + ps.join(', ') + ')' : ' (whole range)');
+    });
+    if (!lines.length) { msg.textContent = ar() ? 'اختر خط منتجات واحداً على الأقل.' : 'Choose at least one product line.'; return; }
+    if (!f.checkValidity()) { msg.textContent = ar() ? 'أكمل الحقول المطلوبة.' : 'Please fill in name, company, email and destination.'; f.reportValidity(); return; }
+    var ref = 'ENQ-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+    var c = { name: f.name.value, company: f.company.value, email: f.email.value, phone: f.phone.value, destination: f.dest.value, business: f.biz.value, volume: f.volume.value };
+    var text = ['Reference: ' + ref, 'Company: ' + c.company, 'Contact: ' + c.name + ' <' + c.email + '> ' + c.phone, 'Business: ' + c.business, 'Destination: ' + c.destination, 'Volume: ' + c.volume, 'Product lines: ' + lines.join(', '), '', f.msg.value].join('\n');
+    btn.disabled = true; msg.textContent = ar() ? 'جارٍ الإرسال…' : 'Sending…';
+    K.send({ type: 'enquiry', reference: ref, _subject: 'Koot trade enquiry ' + ref + ' · ' + c.company, to: K.config.rfqTo, replyTo: c.email, customer: c, productLines: lines, notes: f.msg.value, text: text, html: '<pre>' + esc(text) + '</pre>' }).then(function () {
+      f.outerHTML = '<div class="tray-done"><h3>' + (ar() ? 'وصلنا استفسارك.' : 'Thank you, your enquiry is with our sales team.') + '</h3><p>' + (ar() ? 'رقم المرجع ' : 'Reference ') + '<bdi>' + ref + '</bdi>. ' + (ar() ? 'سنرد على ' : 'We will reply to ') + '<bdi>' + esc(c.email) + '</bdi> ' + (ar() ? 'خلال يوم عمل واحد عادةً.' : 'usually within one working day.') + '</p><p>' + (ar() ? 'احتفظ بالمرجع واذكره إذا راسلتنا. نسخة من استفسارك:' : 'Keep the reference and quote it if you contact us. A copy of your enquiry:') + '</p><pre class="enq-copy">' + esc(text) + '</pre><div class="btns"><button class="btn btn--ghost btn--sm" type="button" onclick="print()">' + (ar() ? 'طباعة' : 'Print this') + '</button><a class="btn btn--sm" href="#range">' + (ar() ? 'العودة إلى المنتجات' : 'Back to products') + '</a></div></div>';
+    }).catch(function () {
+      btn.disabled = false; msg.innerHTML = (ar() ? 'تعذّر الإرسال من الموقع. راسلنا مباشرة على ' : 'We could not send this from the website. Please email us directly at ') + '<a href="mailto:sales@koot.ae?subject=' + encodeURIComponent('Trade enquiry ' + ref) + '&body=' + encodeURIComponent(text) + '">sales@koot.ae</a>' + (ar() ? ' (سيفتح بريدك ومعه تفاصيل الاستفسار).' : ' (this opens your email with the enquiry filled in).');
+    });
+  });
+  draw();
+
+  /* specification sheet picker: one choice per product, grouped by category; products without a sheet ask sales for it */
+  var sel = document.querySelector('.spec-select'), open = document.querySelector('.spec-open');
+  sel.innerHTML = '<option value="">Choose a product…</option>' + K.cats.map(function (c) {
+    return '<optgroup label="' + c.en + '">' + K.list.filter(function (p) { return p.cat === c.id; }).map(function (p) {
+      var href = K.spec(p);
+      return '<option value="' + (href || 'req:' + p.id) + '">' + p.en + (href ? '' : ' (on request)') + '</option>';
+    }).concat(K.extraSpecs.filter(function (x) { return x.cat === c.id; }).map(function (x) {
+      return '<option value="assets/docs/specs/' + x.id + '.pdf">' + x.en + '</option>';
+    })).join('') + '</optgroup>';
+  }).join('');
+  function pickSpec() {
+    var v = sel.value, req = v.indexOf('req:') === 0;
+    open.classList.toggle('off', !v);
+    open.href = !v ? '#' : req ? '#contact' : v;
+    if (req) { open.dataset.spec = v.slice(4); open.removeAttribute('target'); } else { delete open.dataset.spec; open.target = '_blank'; }
+    open.firstElementChild.textContent = req ? 'Request this sheet' : 'Open the sheet';
+  }
+  sel.addEventListener('change', pickSpec); pickSpec();
+  open.addEventListener('click', function (e) { if (!sel.value) { e.preventDefault(); sel.focus(); } });
+  
+  /* slow, eased scroll to a section (browsers' built-in smooth scroll is too quick and can't be slowed) */
+  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches, anim = 0;
+  /* next frame, with a timer fallback for when the browser pauses frames (some embedded or background views) */
+  function next(fn) { var done = false; function run() { if (!done) { done = true; fn(performance.now()); } } requestAnimationFrame(run); setTimeout(run, 50); }
+  function go(id) {
+    var t = document.getElementById(id); if (!t) return;
+    if (t.hasAttribute('data-snap')) { var hd = t.querySelector('h2') || t; return glide(hd.getBoundingClientRect().top + scrollY - (document.querySelector('.hdr').offsetHeight + 8)); }
+    /* centre the section on screen (below the header); a section taller than the screen starts at the top */
+    /* measure the section's content, not its padding, so the empty space around it doesn't count */
+    var kids = Array.prototype.filter.call(t.children, function (k) { return k.offsetHeight; });
+    var a = kids[0].getBoundingClientRect().top, b = kids[kids.length - 1].getBoundingClientRect().bottom;
+    var hdr = 84, room = innerHeight - hdr, h = b - a;
+    /* too tall to fit: centre the section's main block instead (e.g. the category switcher) */
+    var f = t.querySelector('[data-focus]');
+    if (h > room * 1.3 && f) { var fr = f.getBoundingClientRect(); a = fr.top; h = fr.height; }
+    var off = h < room ? hdr + (room - h) / 2 : hdr + 12;
+    glide(a + scrollY - off);
+  }
+  function glide(to) {
+    to = Math.max(0, Math.min(to, document.documentElement.scrollHeight - innerHeight));
+    var from = scrollY, d = to - from;
+    if (calm || !d) { scrollTo(0, to); return; }
+    var dur = Math.min(1800, Math.max(900, Math.abs(d) * 0.35)), t0 = null, me = ++anim;
+    function ease(p) { return p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; }
+    function step(now) {
+      if (me !== anim) return;
+      if (t0 === null) t0 = now;
+      var p = Math.min(1, (now - t0) / dur);
+      scrollTo({ top: from + d * ease(p), behavior: 'instant' });
+      if (p < 1) next(step);
+    }
+    next(step);
+  }
+  /* stop the animation if the visitor scrolls themselves */
+  ['wheel', 'touchstart', 'keydown'].forEach(function (ev) { addEventListener(ev, function () { anim++; }, { passive: true }); });
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href^="#"]'); if (!a || a.dataset.product || a.dataset.spec) return;
+    var id = a.getAttribute('href').slice(1); if (!id || !document.getElementById(id)) return;
+    e.preventDefault(); document.body.classList.remove('nav-open'); history.replaceState(null, '', '#' + id); go(id);
+  });
+  /* tick a range (and optionally one product) on the form, then scroll to it */
+  K.enquire = function (cat, pid) { picked[cat] = true; if (pid) prods[pid] = true; if (box.isConnected) draw(); go('contact'); };
+
+  document.body.insertAdjacentHTML('beforeend', '<dialog class="pop" aria-label="Product details"></dialog>');
+  var pop = document.querySelector('.pop');
+  K.openProduct = function (id) {
+    var p = K.byId(id); if (!p) return;
+    var spec = K.spec(p);
+    pop.innerHTML = '<button class="pop-x" type="button" aria-label="Close">×</button><div class="pop-photo"><img src="' + K.src(p.image, 600) + '" alt="' + esc(p.en) + '"></div><div class="pop-body"><span class="eyebrow">' + K.cat(p.cat).en + '</span><h3>' + p.en + '</h3>' +
+      '<table><thead><tr><th>Item code</th><th>Option</th><th>Pack</th><th>Origin</th></tr></thead><tbody>' + p.variants.map(function (v) {
+        return '<tr><td>' + v.sku + '</td><td>' + (v.label || '—') + '</td><td>' + v.pack + '</td><td>' + v.origin + '</td></tr>';
+      }).join('') + '</tbody></table><p>Shelf life ' + K.shelf(p) + '</p><div class="btns"><button class="btn btn--orange btn--sm" type="button" data-addcat="' + p.cat + '" data-addp="' + p.id + '">Enquire about this product</button>' +
+      (spec ? '<a class="btn btn--ghost btn--sm" href="' + spec + '" target="_blank" rel="noopener">Specification sheet (PDF)</a>' : '') + '</div></div>';
+    pop.showModal();
+  };
+  pop.addEventListener('click', function (e) { if (e.target === pop || e.target.closest('.pop-x, [data-addcat]')) pop.close(); });
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('[data-product]');
+    if (a) { e.preventDefault(); K.openProduct(a.dataset.product); return; }
+    var s = e.target.closest('[data-spec]');
+    if (s) {
+      var p = K.byId(s.dataset.spec); if (!p) return; e.preventDefault();
+      if (box.isConnected && !f.msg.value) f.msg.value = 'Please send the specification sheet for ' + p.en + '.';
+      K.enquire(p.cat, p.id);
+    }
+  });
+
+  /* links from the old separate pages arrive with ?product= and/or #section */
+  var want = new URLSearchParams(location.search).get('product');
+  if (location.hash) addEventListener('load', function () { var t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); });
+  if (want) K.openProduct(want);
+};

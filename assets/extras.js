@@ -24,20 +24,21 @@
   function draw(q) {
     input.placeholder = T('Search products or item codes', 'ابحث عن منتج أو رمز صنف');
     if (!q) {
-      res.innerHTML = '<p class="so-h">' + T('Product lines', 'خطوط المنتجات') + '</p><div class="so-chips">' + K.cats.map(function (c) { return '<a class="chip" href="category.html?cat=' + c.id + '">' + nm(c) + '</a>'; }).join('') + '</div>' +
-        '<p class="so-h">' + T('Shortcuts', 'اختصارات') + '</p><div class="so-chips"><a class="chip" href="rfq.html">' + T('Trade enquiry', 'استفسار تجاري') + '</a><a class="chip" href="resources.html">' + T('Downloads', 'التنزيلات') + '</a></div>';
+      res.innerHTML = '<p class="so-h">' + T('Product lines', 'خطوط المنتجات') + '</p><div class="so-chips">' + K.cats.map(function (c) { return '<a class="chip" href="#range">' + nm(c) + '</a>'; }).join('') + '</div>' +
+        '<p class="so-h">' + T('Shortcuts', 'اختصارات') + '</p><div class="so-chips"><a class="chip" href="#contact">' + T('Contact us', 'استفسار تجاري') + '</a><a class="chip" href="#downloads">' + T('Downloads', 'التنزيلات') + '</a></div>';
       return;
     }
     var terms = q.toLowerCase().split(/\s+/), hits = K.list.filter(function (p) { var h = hay(p); return terms.every(function (t) { return h.indexOf(t) > -1; }); });
     res.innerHTML = hits.length ? hits.slice(0, 8).map(function (p) {
-      return '<a class="so-item" href="product.html?p=' + p.id + '"><img src="' + K.src(p.image, 600) + '" alt=""><span><strong>' + nm(p) + '</strong><small>' + nm(K.cat(p.cat)) + ' · <bdi dir="ltr">' + K.packs(p).join(' · ') + '</bdi></small></span><span class="arr">→</span></a>';
+      return '<a class="so-item" href="#range" data-product="' + p.id + '"><img src="' + K.src(p.image, 600) + '" alt=""><span><strong>' + nm(p) + '</strong><small>' + nm(K.cat(p.cat)) + ' · <bdi dir="ltr">' + K.packs(p).join(' · ') + '</bdi></small></span><span class="arr">→</span></a>';
     }).join('') + (hits.length > 8 ? '<p class="so-h">' + T('Showing 8 of ' + hits.length + '. Keep typing to narrow it down.', 'عرض 8 من ' + hits.length + '. تابع الكتابة للتضييق.') + '</p>' : '')
-      : '<p class="so-none">' + T('No products match “' + q.replace(/</g, '&lt;') + '”.', 'لا توجد منتجات مطابقة.') + ' <a href="category.html">' + T('Browse all products', 'تصفّح كل المنتجات') + '</a></p>';
+      : '<p class="so-none">' + T('No products match “' + q.replace(/</g, '&lt;') + '”.', 'لا توجد منتجات مطابقة.') + ' <a href="#range">' + T('Browse all products', 'تصفّح كل المنتجات') + '</a></p>';
   }
   function open() { if (!so) build(); so.classList.add('on'); doc.body.classList.add('so-open'); input.value = ''; draw(''); input.focus(); }
   function close() { if (so) { so.classList.remove('on'); doc.body.classList.remove('so-open'); } }
   doc.addEventListener('click', function (e) {
     if (e.target.closest('.hdr .ico')) { e.preventDefault(); open(); }
+    else if (so && e.target.closest('.so a')) close();
     var ph = e.target.closest('.pdp-photo');
     if (ph) zoom(ph.querySelector('img'));
   });
@@ -140,16 +141,15 @@
 
 /* ---------- phone bottom navigation ---------- */
 (function () {
-  var page = location.pathname.split('/').pop() || 'index.html';
   function ico(d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
   var items = [
-    ['category.html', 'Products', 'المنتجات', '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>'],
-    ['rfq.html', 'Enquiry', 'استفسار', '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>'],
-    ['resources.html', 'Resources', 'المصادر', '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>']
+    ['#range', 'Products', 'المنتجات', '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>'],
+    ['#contact', 'Contact', 'تواصل', '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>'],
+    ['#downloads', 'Downloads', 'التنزيلات', '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>']
   ];
   document.body.insertAdjacentHTML('beforeend', '<nav class="bnav" aria-label="Quick links">' + items.map(function (it) {
     var label = '<span data-ar="' + it[2] + '">' + it[1] + '</span>';
-    var here = it[0].split('#')[0] === page;
+    var here = false;
     return '<a href="' + it[0] + '"' + (here ? ' class="here" aria-current="page"' : '') + '>' + ico(it[3]) + label + '' + '</a>';
   }).join('') + '</nav>');
 })();

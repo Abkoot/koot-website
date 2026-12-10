@@ -1034,3 +1034,44 @@ h2{letter-spacing:-.04em}
    re-rendered while scrolling (a 30px blur on a hero-sized layer stuttered on the way back up) */
 .hero::before{filter:none;will-change:transform;animation-name:aura2;background:radial-gradient(42% 46% at 72% 38%,rgba(106,190,140,.26),rgba(106,190,140,0) 72%),radial-gradient(34% 40% at 18% 70%,rgba(227,145,77,.15),rgba(227,145,77,0) 72%)}
 @keyframes aura2{to{transform:translate3d(3%,-4%,0)}}
+
+/* ---------- single page ---------- */
+#about,#products,#downloads,#contact{scroll-margin-top:84px}
+.specs-more{margin-top:clamp(28px,4vw,48px)}
+.specs-more summary{display:inline-flex;list-style:none;cursor:pointer}
+.specs-more summary::-webkit-details-marker{display:none}
+.specs-more .dl{margin-top:24px}
+.pop{width:min(860px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:0;border:0;border-radius:28px;background:#fff;color:inherit;overflow:auto}
+.pop[open]{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:center}
+.pop::backdrop{background:rgba(20,40,30,.6)}
+.pop-photo{padding:24px}.pop-photo img{display:block;width:100%;max-height:420px;object-fit:contain}
+.pop-body{padding:32px 32px 32px 8px;min-width:0}
+.pop-body h3{margin:6px 0 16px;font-size:1.8rem}
+.pop table{width:100%;border-collapse:collapse;font-size:.85rem}
+.pop th,.pop td{text-align:start;padding:7px 8px 7px 0;border-bottom:1px solid rgba(0,0,0,.1);vertical-align:top}
+.pop-x{position:absolute;top:12px;inset-inline-end:14px;width:40px;height:40px;border:0;border-radius:50%;background:rgba(0,0,0,.06);font-size:1.5rem;line-height:1;cursor:pointer}
+@media (max-width:700px){.pop[open]{grid-template-columns:minmax(0,1fr)}.pop-photo img{max-height:220px}.pop-body{padding:0 20px 24px}}
+/* smoother category switch */
+.ot-img img{transform:scale(1.04);transition:opacity 1.1s cubic-bezier(.4,0,.2,1),transform 1.6s cubic-bezier(.2,.7,.2,1)}
+.ot-img img.on{transform:scale(1)}
+.ot-tabs button{transition:background .45s ease,border-color .45s ease,color .45s ease}
+.ot-card{align-content:start;overflow:hidden;transition:height .6s cubic-bezier(.4,0,.2,1)}
+.ot-card>*{transition:opacity .4s ease,transform .5s cubic-bezier(.2,.7,.2,1)}
+.ot-card .ot-thumbs a{transition:opacity .45s ease,transform .55s cubic-bezier(.2,.7,.2,1)}
+.ot-card .ot-thumbs a:nth-child(2){transition-delay:.05s}.ot-card .ot-thumbs a:nth-child(3){transition-delay:.1s}.ot-card .ot-thumbs a:nth-child(4){transition-delay:.15s}.ot-card .ot-thumbs a:nth-child(5){transition-delay:.2s}.ot-card .ot-thumbs a:nth-child(6){transition-delay:.25s}
+.ot-card.ot-out>*,.ot-card.ot-out .ot-thumbs a{opacity:0;transform:translateY(-6px);transition-duration:.25s;transition-delay:0s}
+.ot-card.ot-in>*,.ot-card.ot-in .ot-thumbs a{opacity:0;transform:translateY(10px);transition:none}
+@media (prefers-reduced-motion:reduce){.ot-img img,.ot-card,.ot-card>*,.ot-card .ot-thumbs a{transition:none;transform:none}}
+/* specification sheet picker */
+.res--pick:hover{transform:none;box-shadow:none}
+.spec-pick select{width:100%;padding:12px 40px 12px 14px;border:1.5px solid rgba(21,34,27,.18);border-radius:14px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='18' height='18' fill='none' stroke='%2336644B' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;appearance:none;font:inherit;color:var(--ink);cursor:pointer}
+.spec-pick select:focus{outline:2px solid var(--green);outline-offset:2px}
+.spec-open.off{opacity:.4}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* Products: a little more compact so it fits the screen */
+@media (min-width:861px){#range .ot-img{min-height:clamp(300px,36vw,480px)}#range .head{margin-bottom:clamp(24px,3vw,40px)}#range .ot-thumbs img{aspect-ratio:1}}
+/* About us cards: rotating photos */
+.pillar-imgs{position:relative;aspect-ratio:4/3;border-radius:calc(var(--r) - 6px);overflow:hidden;margin-bottom:6px;background:var(--cream)}
+.pillar-imgs img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.03);transition:opacity 1.4s ease,transform 6s ease-out}
+.pillar-imgs img.on{opacity:1;transform:scale(1)}
+@media (prefers-reduced-motion:reduce){.pillar-imgs img{transition:none;transform:none}}
