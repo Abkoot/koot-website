@@ -106,7 +106,7 @@ KOOT.onepage = function () {
   document.addEventListener('click', function (e) {
     var a = e.target.closest('a[href^="#"]'); if (!a || a.dataset.product || a.dataset.spec) return;
     var id = a.getAttribute('href').slice(1); if (!id || !document.getElementById(id)) return;
-    e.preventDefault(); document.body.classList.remove('nav-open'); history.replaceState(null, '', '#' + id); go(id);
+    e.preventDefault(); document.body.classList.remove('nav-open'); go(id);
   });
   /* tick a range (and optionally one product) on the form, then scroll to it */
   K.enquire = function (cat, pid) { picked[cat] = true; if (pid) prods[pid] = true; if (box.isConnected) draw(); go('contact'); };
@@ -166,6 +166,10 @@ KOOT.onepage = function () {
 
   /* links from the old separate pages arrive with ?product= and/or #section */
   var want = new URLSearchParams(location.search).get('product');
-  if (location.hash) addEventListener('load', function () { var t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); });
+  /* a refresh always starts at the top; a link from elsewhere with #section still lands there once */
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  var hash = location.hash.slice(1);
+  if (hash) history.replaceState(null, '', location.pathname + location.search);
+  addEventListener('load', function () { var t = hash && document.getElementById(hash); if (t) t.scrollIntoView(); else scrollTo({ top: 0, behavior: 'instant' }); });
   if (want) K.openProduct(want);
 };
