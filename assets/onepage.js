@@ -36,12 +36,14 @@ KOOT.onepage = function () {
     });
     if (!lines.length) { msg.textContent = ar() ? 'اختر خط منتجات واحداً على الأقل.' : 'Choose at least one product line.'; return; }
     if (!f.checkValidity()) { msg.textContent = ar() ? 'أكمل الحقول المطلوبة.' : 'Please fill in name, company, email and destination.'; f.reportValidity(); return; }
-    var ref = 'ENQ-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+    /* short reference, e.g. KT-7H3QX: 5 characters without look-alikes (0/O, 1/I/L) */
+    var abc = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', rnd = new Uint32Array(5), ref = 'KT-';
+    (window.crypto || window.msCrypto).getRandomValues(rnd); for (var r = 0; r < 5; r++) ref += abc[rnd[r] % abc.length];
     var c = { name: f.name.value, company: f.company.value, email: f.email.value, phone: f.phone.value, destination: f.dest.value, business: f.biz.value, volume: f.volume.value };
     var text = ['Reference: ' + ref, 'Company: ' + c.company, 'Contact: ' + c.name + ' <' + c.email + '> ' + c.phone, 'Business: ' + c.business, 'Destination: ' + c.destination, 'Volume: ' + c.volume, 'Product lines: ' + lines.join(', '), '', f.msg.value].join('\n');
     btn.disabled = true; msg.textContent = ar() ? 'جارٍ الإرسال…' : 'Sending…';
     K.send({ type: 'enquiry', reference: ref, _subject: 'Koot trade enquiry ' + ref + ' · ' + c.company, to: K.config.rfqTo, replyTo: c.email, customer: c, productLines: lines, notes: f.msg.value, text: text, html: '<pre>' + esc(text) + '</pre>' }).then(function () {
-      f.outerHTML = '<div class="tray-done"><h3>' + (ar() ? 'وصلنا استفسارك.' : 'Thank you, your enquiry is with our sales team.') + '</h3><p>' + (ar() ? 'رقم المرجع ' : 'Reference ') + '<bdi>' + ref + '</bdi>. ' + (ar() ? 'سنرد على ' : 'We will reply to ') + '<bdi>' + esc(c.email) + '</bdi> ' + (ar() ? 'خلال يوم عمل واحد عادةً.' : 'usually within one working day.') + '</p><p>' + (ar() ? 'احتفظ بالمرجع واذكره إذا راسلتنا. نسخة من استفسارك:' : 'Keep the reference and quote it if you contact us. A copy of your enquiry:') + '</p><pre class="enq-copy">' + esc(text) + '</pre><div class="btns"><button class="btn btn--ghost btn--sm" type="button" onclick="print()">' + (ar() ? 'طباعة' : 'Print this') + '</button><a class="btn btn--sm" href="#range">' + (ar() ? 'العودة إلى المنتجات' : 'Back to products') + '</a></div></div>';
+      f.outerHTML = '<div class="tray-done"><h3>' + (ar() ? 'شكراً لاستفسارك.' : 'Thank you for your enquiry.') + '</h3><p>' + (ar() ? 'سنتواصل معك قريباً.' : 'We will be in touch with you shortly.') + '</p><p>' + (ar() ? 'رقم المرجع: ' : 'Your reference: ') + '<bdi><strong>' + ref + '</strong></bdi></p></div>';
     }).catch(function () {
       btn.disabled = false; msg.innerHTML = (ar() ? 'تعذّر الإرسال من الموقع. راسلنا مباشرة على ' : 'We could not send this from the website. Please email us directly at ') + '<a href="mailto:sales@koot.ae?subject=' + encodeURIComponent('Trade enquiry ' + ref) + '&body=' + encodeURIComponent(text) + '">sales@koot.ae</a>' + (ar() ? ' (سيفتح بريدك ومعه تفاصيل الاستفسار).' : ' (this opens your email with the enquiry filled in).');
     });
