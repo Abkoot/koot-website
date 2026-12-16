@@ -49,20 +49,35 @@
      The RFQ is a list of SKUs stored in localStorage 'koot-sel' as [{id: <sku>, qty, unit}].
      Visitors add whole categories, then trim products on rfq.html. */
   var sel = store.get('koot-sel', []);
-  /* Requests are POSTed as JSON to enquiryEndpoint. While it is empty nothing is sent and the
-     forms tell the visitor to email sales@koot.ae instead. rfqTo is the team mailing list. See HANDOFF.md. */
-  K.config = { enquiryEndpoint: 'https://formsubmit.co/ajax/sales@koot.ae', rfqTo: ['sales@koot.ae'] };
+  /* Enquiries go to our own sender first: a Cloudflare Worker that emails sales through Resend from a koot.ae address
+     (tools/enquiry-worker, see its README). FormSubmit is the backup. Each gets a time limit so the form never hangs
+     on "Sending…"; if both fail the form offers a pre-filled email to sales@koot.ae instead. See HANDOFF.md. */
+  K.config = { workerUrl: '', enquiryEndpoint: 'https://formsubmit.co/ajax/sales@koot.ae', rfqTo: ['sales@koot.ae'], timeoutMs: 15000 };
+  function post(url, body) {
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, K.config.timeoutMs);
+    return Promise.race([
+      fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined })
+        .then(function (r) { return r.json().catch(function () { throw new Error('HTTP ' + r.status); }); })
+        .then(function (j) { if (String(j.success) !== 'true') throw new Error(j.message || 'not sent'); return j; }),
+      new Promise(function (_, no) { setTimeout(function () { no(new Error('timeout')); }, K.config.timeoutMs + 500); })
+    ]).then(function (j) { clearTimeout(timer); return j; }, function (e) { clearTimeout(timer); throw e; });
+  }
   K.send = function (data) {
-    if (!K.config.enquiryEndpoint) return Promise.reject(new Error('not configured'));
-    /* FormSubmit emails flat fields as a table; send readable fields only, with the visitor as reply-to. */
     var c = data.customer || {};
-    var body = { _subject: data._subject, _replyto: data.replyTo, _template: 'table', _captcha: 'false',
-      Reference: data.reference, Company: c.company, Name: c.name, Email: c.email, Phone: c.phone,
+    /* readable fields only, with the visitor as reply-to */
+    var fields = { Reference: data.reference, Company: c.company, Name: c.name, Email: c.email, Phone: c.phone,
       Business: c.business, Destination: c.destination, Volume: c.volume,
       'Product lines': (data.productLines || []).join(', '), Message: data.notes };
-    return fetch(K.config.enquiryEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) })
-      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-      .then(function (j) { if (String(j.success) !== 'true') throw new Error(j.message || 'not sent'); return j; });
+    var tries = [];
+    if (K.config.workerUrl) tries.push(function () {
+      return post(K.config.workerUrl, Object.assign({ subject: data._subject }, fields));
+    });
+    if (K.config.enquiryEndpoint) tries.push(function () {
+      return post(K.config.enquiryEndpoint, Object.assign({ _subject: data._subject, _replyto: data.replyTo, _template: 'table', _captcha: 'false' }, fields));
+    });
+    if (!tries.length) return Promise.reject(new Error('not configured'));
+    return tries.reduce(function (p, t) { return p.catch(t); }, Promise.reject(new Error('start')));
   };
   function skusOf(cat) { var o = []; K.list.forEach(function (p) { if (p.cat === cat) p.variants.forEach(function (v) { o.push(v.sku); }); }); return o; }
   function catOn(cat) { var ids = skusOf(cat); return ids.length && ids.every(function (id) { return sel.some(function (s) { return s.id === id; }); }); }
