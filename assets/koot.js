@@ -49,11 +49,12 @@
      The RFQ is a list of SKUs stored in localStorage 'koot-sel' as [{id: <sku>, qty, unit}].
      Visitors add whole categories, then trim products on rfq.html. */
   var sel = store.get('koot-sel', []);
-  /* Enquiries go first to our Google Apps Script (tools/enquiry-google, runs in the sales@koot.ae Google account): it
-     emails sales@koot.ae through Gmail with the visitor as reply-to and saves a row in a Google Sheet. FormSubmit is the
-     backup. Each gets a time limit so the form never hangs on "Sending…"; if both fail the form offers a pre-filled
-     email to sales@koot.ae instead. See HANDOFF.md. */
-  K.config = { scriptUrl: 'https://script.google.com/macros/s/AKfycbzJpOGfygOtJ_v__SuCXFyj7O_rnjbsc7lt_snM4UHQdAJhEISDwiNjvbnwzZ4Yqiuj/exec', enquiryEndpoint: 'https://formsubmit.co/ajax/sales@koot.ae', rfqTo: ['sales@koot.ae'], timeoutMs: 15000 };
+  /* Enquiries go to our Google Apps Script (tools/enquiry-google, runs in the sales@koot.ae Google account): it emails
+     sales@koot.ae through Gmail with the visitor as reply-to and saves a row in a Google Sheet. It answers in ~1-3 s; with
+     a 20 s limit the form never hangs, and if it fails the form offers a pre-filled email to sales@koot.ae instead.
+     enquiryEndpoint (FormSubmit) is an optional backup, off since Dec 2026: it was so slow that visitors saw an error
+     while their enquiry still arrived. See HANDOFF.md. */
+  K.config = { scriptUrl: 'https://script.google.com/macros/s/AKfycbzJpOGfygOtJ_v__SuCXFyj7O_rnjbsc7lt_snM4UHQdAJhEISDwiNjvbnwzZ4Yqiuj/exec', enquiryEndpoint: '', rfqTo: ['sales@koot.ae'], timeoutMs: 20000 };
   /* plain: send as text/plain, which needs no CORS preflight (Apps Script cannot answer one) */
   function post(url, body, plain) {
     var ctl = window.AbortController ? new AbortController() : null;
