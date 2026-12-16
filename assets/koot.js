@@ -49,15 +49,17 @@
      The RFQ is a list of SKUs stored in localStorage 'koot-sel' as [{id: <sku>, qty, unit}].
      Visitors add whole categories, then trim products on rfq.html. */
   var sel = store.get('koot-sel', []);
-  /* Enquiries go to our own sender first: a Cloudflare Worker that emails sales through Resend from a koot.ae address
-     (tools/enquiry-worker, see its README). FormSubmit is the backup. Each gets a time limit so the form never hangs
-     on "Sending…"; if both fail the form offers a pre-filled email to sales@koot.ae instead. See HANDOFF.md. */
-  K.config = { workerUrl: '', enquiryEndpoint: 'https://formsubmit.co/ajax/sales@koot.ae', rfqTo: ['sales@koot.ae'], timeoutMs: 15000 };
-  function post(url, body) {
+  /* Enquiries go first to our Google Apps Script (tools/enquiry-google, runs in the sales@koot.ae Google account): it
+     emails sales@koot.ae through Gmail with the visitor as reply-to and saves a row in a Google Sheet. FormSubmit is the
+     backup. Each gets a time limit so the form never hangs on "Sending…"; if both fail the form offers a pre-filled
+     email to sales@koot.ae instead. See HANDOFF.md. */
+  K.config = { scriptUrl: 'https://script.google.com/macros/s/AKfycbzJpOGfygOtJ_v__SuCXFyj7O_rnjbsc7lt_snM4UHQdAJhEISDwiNjvbnwzZ4Yqiuj/exec', enquiryEndpoint: 'https://formsubmit.co/ajax/sales@koot.ae', rfqTo: ['sales@koot.ae'], timeoutMs: 15000 };
+  /* plain: send as text/plain, which needs no CORS preflight (Apps Script cannot answer one) */
+  function post(url, body, plain) {
     var ctl = window.AbortController ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctl) ctl.abort(); }, K.config.timeoutMs);
     return Promise.race([
-      fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined })
+      fetch(url, { method: 'POST', headers: { 'Content-Type': plain ? 'text/plain;charset=utf-8' : 'application/json', Accept: 'application/json' }, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined })
         .then(function (r) { return r.json().catch(function () { throw new Error('HTTP ' + r.status); }); })
         .then(function (j) { if (String(j.success) !== 'true') throw new Error(j.message || 'not sent'); return j; }),
       new Promise(function (_, no) { setTimeout(function () { no(new Error('timeout')); }, K.config.timeoutMs + 500); })
@@ -70,8 +72,8 @@
       Business: c.business, Destination: c.destination, Volume: c.volume,
       'Product lines': (data.productLines || []).join(', '), Message: data.notes };
     var tries = [];
-    if (K.config.workerUrl) tries.push(function () {
-      return post(K.config.workerUrl, Object.assign({ subject: data._subject }, fields));
+    if (K.config.scriptUrl) tries.push(function () {
+      return post(K.config.scriptUrl, Object.assign({ subject: data._subject, Language: K.lang, Page: location.href }, fields), true);
     });
     if (K.config.enquiryEndpoint) tries.push(function () {
       return post(K.config.enquiryEndpoint, Object.assign({ _subject: data._subject, _replyto: data.replyTo, _template: 'table', _captcha: 'false' }, fields));
