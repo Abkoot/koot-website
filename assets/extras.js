@@ -72,7 +72,7 @@
         if (b.disabled || b.classList.contains('is-sending')) return;
         var r = b.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2;
         b.classList.add('mag-on');
-        b.style.setProperty('--mx', Math.max(-14, Math.min(14, x * .3)).toFixed(1) + 'px'); b.style.setProperty('--my', Math.max(-9, Math.min(9, y * .4)).toFixed(1) + 'px');
+        b.style.setProperty('--mx', Math.max(-5, Math.min(5, x * .1)).toFixed(1) + 'px'); b.style.setProperty('--my', Math.max(-3, Math.min(3, y * .12)).toFixed(1) + 'px');
       });
       b.addEventListener('pointerleave', function () { b.classList.remove('mag-on'); b.style.setProperty('--mx', '0px'); b.style.setProperty('--my', '0px'); });
     });
