@@ -41,10 +41,18 @@ KOOT.onepage = function () {
     (window.crypto || window.msCrypto).getRandomValues(rnd); for (var r = 0; r < 5; r++) ref += abc[rnd[r] % abc.length];
     var c = { name: f.name.value, company: f.company.value, email: f.email.value, phone: f.phone.value, destination: f.dest.value, business: f.biz.value, volume: f.volume.value };
     var text = ['Reference: ' + ref, 'Company: ' + c.company, 'Contact: ' + c.name + ' <' + c.email + '> ' + c.phone, 'Business: ' + c.business, 'Destination: ' + c.destination, 'Volume: ' + c.volume, 'Product lines: ' + lines.join(', '), '', f.msg.value].join('\n');
-    btn.disabled = true; msg.textContent = ar() ? 'جارٍ الإرسال…' : 'Sending…';
+    /* progress inside the button: creeps towards 90 % while we wait, fills to 100 % when the enquiry is in */
+    var label = btn.textContent, pct = 0, tick = setInterval(function () { pct += (90 - pct) * .08; btn.style.setProperty('--p', pct.toFixed(1) + '%'); }, 120);
+    btn.disabled = true; btn.classList.add('is-sending'); btn.setAttribute('aria-busy', 'true'); btn.style.setProperty('--p', '0%');
+    btn.innerHTML = '<span class="btn-spin" aria-hidden="true"></span><span>' + (ar() ? 'جارٍ الإرسال…' : 'Sending your enquiry…') + '</span>'; msg.textContent = '';
     K.send({ type: 'enquiry', reference: ref, _subject: 'Koot trade enquiry ' + ref + ' · ' + c.company, to: K.config.rfqTo, replyTo: c.email, customer: c, productLines: lines, notes: f.msg.value, text: text, html: '<pre>' + esc(text) + '</pre>' }).then(function () {
+      clearInterval(tick); btn.style.setProperty('--p', '100%');
+      return new Promise(function (ok) { setTimeout(ok, 450); });
+    }).then(function () {
       f.outerHTML = '<div class="tray-done"><h3>' + (ar() ? 'شكراً لاستفسارك.' : 'Thank you for your enquiry.') + '</h3><p>' + (ar() ? 'سنتواصل معك قريباً.' : 'We will be in touch with you shortly.') + '</p><p>' + (ar() ? 'رقم المرجع: ' : 'Your reference: ') + '<bdi><strong>' + ref + '</strong></bdi></p></div>';
+      var done = document.querySelector('.tray-done'); if (done) done.scrollIntoView({ block: 'center', behavior: 'smooth' });
     }).catch(function () {
+      clearInterval(tick); btn.classList.remove('is-sending'); btn.removeAttribute('aria-busy'); btn.textContent = label;
       btn.disabled = false; msg.innerHTML = (ar() ? 'تعذّر الإرسال من الموقع. راسلنا مباشرة على ' : 'We could not send this from the website. Please email us directly at ') + '<a href="mailto:sales@koot.ae?subject=' + encodeURIComponent('Trade enquiry ' + ref) + '&body=' + encodeURIComponent(text) + '">sales@koot.ae</a>' + (ar() ? ' (سيفتح بريدك ومعه تفاصيل الاستفسار).' : ' (this opens your email with the enquiry filled in).');
     });
   });

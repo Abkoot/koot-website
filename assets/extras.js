@@ -1,4 +1,4 @@
-/* Koot extras: instant search, photo zoom, count-up numbers, hero parallax.
+/* Koot extras: expanding search, magnetic buttons, photo zoom, count-up numbers, hero parallax.
    Load after koot.js. */
 (function () {
   var K = window.KOOT, doc = document;
@@ -6,18 +6,18 @@
   function nm(x) { return K.lang === 'ar' ? x.ar : x.en; }
   var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* ---------- instant search ---------- */
-  var so, input, res;
+  /* ---------- instant search: the header icon expands into a search field, results drop down under it ---------- */
+  var srch = doc.querySelector('.srch'), hbtn = srch && srch.querySelector('.srch-btn'), input, res;
   function build() {
-    doc.body.insertAdjacentHTML('beforeend', '<div class="so" role="dialog" aria-modal="true" aria-label="Search"><div class="so-box"><label class="so-in"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg><input type="search" autocomplete="off" spellcheck="false"><kbd>esc</kbd></label><div class="so-res"></div></div></div>');
-    so = doc.querySelector('.so'); input = so.querySelector('input'); res = so.querySelector('.so-res');
+    srch.insertAdjacentHTML('beforeend', '<div class="srch-field"><input type="search" autocomplete="off" spellcheck="false" aria-label="Search products"><button class="srch-x" type="button" aria-label="Close search">×</button></div><div class="srch-res" role="region" aria-label="Search results"></div>');
+    input = srch.querySelector('input'); res = srch.querySelector('.srch-res');
     input.addEventListener('input', function () { draw(input.value.trim()); });
-    so.addEventListener('click', function (e) { if (e.target === so) close(); });
-    so.addEventListener('keydown', function (e) {
+    srch.querySelector('.srch-x').addEventListener('click', function () { close(true); });
+    srch.addEventListener('keydown', function (e) {
       var items = Array.prototype.slice.call(res.querySelectorAll('a')), i = items.indexOf(doc.activeElement);
       if (e.key === 'ArrowDown') { e.preventDefault(); (items[i + 1] || items[0] || input).focus(); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); (i > 0 ? items[i - 1] : input).focus(); }
-      else if (e.key === 'Enter' && doc.activeElement === input && items[0]) items[0].click();
+      else if (e.key === 'Enter' && doc.activeElement === input && items[0]) { e.preventDefault(); items[0].click(); }
     });
   }
   function hay(p) { return (p.en + ' ' + p.ar + ' ' + K.cat(p.cat).en + ' ' + K.cat(p.cat).ar + ' ' + p.variants.map(function (v) { return v.sku + ' ' + v.desc_en + ' ' + v.origin; }).join(' ')).toLowerCase(); }
@@ -34,20 +34,49 @@
     }).join('') + (hits.length > 8 ? '<p class="so-h">' + T('Showing 8 of ' + hits.length + '. Keep typing to narrow it down.', 'عرض 8 من ' + hits.length + '. تابع الكتابة للتضييق.') + '</p>' : '')
       : '<p class="so-none">' + T('No products match “' + q.replace(/</g, '&lt;') + '”.', 'لا توجد منتجات مطابقة.') + ' <a href="#range">' + T('Browse all products', 'تصفّح كل المنتجات') + '</a></p>';
   }
-  function open() { if (!so) build(); so.classList.add('on'); doc.body.classList.add('so-open'); input.value = ''; draw(''); input.focus(); }
-  function close() { if (so) { so.classList.remove('on'); doc.body.classList.remove('so-open'); } }
+  function isOpen() { return srch && srch.classList.contains('on'); }
+  function open() {
+    if (!srch) return;
+    if (!input) build();
+    /* grow from the icon towards the logo side, as wide as the header allows (max 440 px) */
+    var r = srch.getBoundingClientRect(), gut = parseFloat(getComputedStyle(doc.querySelector('.hdr')).paddingLeft) || 16;
+    var room = (doc.dir === 'rtl' || doc.documentElement.dir === 'rtl') ? innerWidth - r.left - gut : r.right - gut;
+    srch.style.setProperty('--srch-w', Math.max(220, Math.min(440, room)) + 'px');
+    srch.classList.add('on'); doc.body.classList.add('srch-open'); hbtn.setAttribute('aria-expanded', 'true');
+    input.value = ''; draw('');
+    setTimeout(function () { input.focus(); }, calm ? 0 : 120);
+  }
+  function close(refocus) {
+    if (!isOpen()) return;
+    srch.classList.remove('on'); doc.body.classList.remove('srch-open'); hbtn.setAttribute('aria-expanded', 'false');
+    if (refocus) hbtn.focus();
+  }
   doc.addEventListener('click', function (e) {
-    if (e.target.closest('.hdr .ico')) { e.preventDefault(); open(); }
-    else if (so && e.target.closest('.so a')) close();
+    if (e.target.closest('.srch-btn')) { e.preventDefault(); isOpen() ? close() : open(); }
+    else if (isOpen() && (e.target.closest('.srch-res a') || !e.target.closest('.srch'))) close();
     var ph = e.target.closest('.pdp-photo');
     if (ph) zoom(ph.querySelector('img'));
   });
   doc.addEventListener('keydown', function (e) {
     var typing = /INPUT|TEXTAREA|SELECT/.test((e.target.tagName || ''));
     if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing)) { e.preventDefault(); open(); }
-    else if (e.key === 'Escape') close();
+    else if (e.key === 'Escape' && isOpen()) close(true);
   });
-  doc.addEventListener('koot:lang', function () { if (so && so.classList.contains('on')) draw(input.value.trim()); });
+  doc.addEventListener('koot:lang', function () { if (isOpen()) draw(input.value.trim()); });
+
+  /* ---------- magnetic buttons: [data-magnetic] leans towards the cursor (mouse only, not with reduced motion) ---------- */
+  var sb = doc.querySelector('.selbtn'); if (sb) sb.setAttribute('data-magnetic', '');
+  if (!calm && window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    Array.prototype.forEach.call(doc.querySelectorAll('[data-magnetic]'), function (b) {
+      b.addEventListener('pointermove', function (e) {
+        if (b.disabled || b.classList.contains('is-sending')) return;
+        var r = b.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2;
+        b.classList.add('mag-on');
+        b.style.setProperty('--mx', Math.max(-14, Math.min(14, x * .3)).toFixed(1) + 'px'); b.style.setProperty('--my', Math.max(-9, Math.min(9, y * .4)).toFixed(1) + 'px');
+      });
+      b.addEventListener('pointerleave', function () { b.classList.remove('mag-on'); b.style.setProperty('--mx', '0px'); b.style.setProperty('--my', '0px'); });
+    });
+  }
 
   /* ---------- photo zoom ---------- */
   function zoom(img) {

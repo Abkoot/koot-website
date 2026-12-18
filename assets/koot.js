@@ -34,7 +34,7 @@
   doc.body.insertAdjacentHTML('afterbegin',
     '<a class="skip" href="#main">Skip to content</a><header class="hdr"><a class="logo" href="index.html" aria-label="Koot home"><img src="assets/img/koot-logo@2x.png" alt="Koot, food that matters" width="112" height="48" decoding="async"></a>' +
     '<nav class="nav" id="nav" aria-label="Main">' + nav.map(function (n) { return '<a href="' + n[0] + '" data-ar="' + n[2] + '">' + n[1] + '</a>'; }).join('') + '</nav>' +
-    '<div class="tools"><a class="ico" href="#range" aria-label="Search products"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg></a>' +
+    '<div class="tools"><div class="srch"><button class="ico srch-btn" type="button" aria-label="Search products" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg></button></div>' +
         '<a class="selbtn" href="index.html#contact">' + L('Contact sales', 'تواصل مع المبيعات') + '</a>' +
     '<button class="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><i></i><i></i></button></div></header>');
   doc.body.insertAdjacentHTML('beforeend',
