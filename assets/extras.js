@@ -1,4 +1,4 @@
-/* Koot extras: expanding search, magnetic buttons, photo zoom, count-up numbers, hero parallax.
+/* Koot extras: expanding search, photo zoom, count-up numbers, hero parallax.
    Load after koot.js. */
 (function () {
   var K = window.KOOT, doc = document;
@@ -63,20 +63,6 @@
     else if (e.key === 'Escape' && isOpen()) close(true);
   });
   doc.addEventListener('koot:lang', function () { if (isOpen()) draw(input.value.trim()); });
-
-  /* ---------- magnetic buttons: [data-magnetic] leans towards the cursor (mouse only, not with reduced motion) ---------- */
-  var sb = doc.querySelector('.selbtn'); if (sb) sb.setAttribute('data-magnetic', '');
-  if (!calm && window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    Array.prototype.forEach.call(doc.querySelectorAll('[data-magnetic]'), function (b) {
-      b.addEventListener('pointermove', function (e) {
-        if (b.disabled || b.classList.contains('is-sending')) return;
-        var r = b.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2;
-        b.classList.add('mag-on');
-        b.style.setProperty('--mx', Math.max(-5, Math.min(5, x * .1)).toFixed(1) + 'px'); b.style.setProperty('--my', Math.max(-3, Math.min(3, y * .12)).toFixed(1) + 'px');
-      });
-      b.addEventListener('pointerleave', function () { b.classList.remove('mag-on'); b.style.setProperty('--mx', '0px'); b.style.setProperty('--my', '0px'); });
-    });
-  }
 
   /* ---------- photo zoom ---------- */
   function zoom(img) {

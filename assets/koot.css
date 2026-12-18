@@ -547,9 +547,6 @@ dialog.cmp::backdrop{background:rgba(16,53,36,.55)}
 .srch-res .so-item img{width:48px;height:56px}
 @media (max-width:860px){.srch-res{position:fixed;top:calc(var(--hdr) - 2px);left:var(--gut);right:var(--gut);width:auto}}
 
-/* magnetic buttons (assets/extras.js) */
-[data-magnetic]{translate:var(--mx,0) var(--my,0);transition:translate .7s cubic-bezier(.22,1,.36,1),transform var(--t-fast) var(--ease),background var(--t-fast)}
-[data-magnetic].mag-on{transition:translate .45s cubic-bezier(.22,1,.36,1),transform var(--t-fast) var(--ease),background var(--t-fast)}
 
 /* sending progress inside a button */
 .btn.is-sending{position:relative;overflow:hidden;isolation:isolate;opacity:1;cursor:progress;transform:none}
