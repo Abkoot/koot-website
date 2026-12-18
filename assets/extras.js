@@ -216,3 +216,30 @@
   K.boot = function () { boot.apply(this, arguments); split(); };
   document.addEventListener('koot:lang', function () { setTimeout(split, 0); });
 })();
+
+/* ---------- rubber band: the page stretches past its top and bottom edge and springs back ----------
+   Mouse and trackpad only: phones already do this themselves. Moves <main> and the footer, never the fixed header. */
+(function () {
+  var doc = document, root = doc.documentElement;
+  if (!window.matchMedia || !matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var els = [doc.getElementById('main'), doc.querySelector('.ftr')].filter(Boolean); if (!els.length) return;
+  var D = 140, pull = 0, timer = 0;
+  root.style.overscrollBehaviorY = 'none';   /* turn off the browser's own bounce so the two do not stack */
+  function paint(v, ease) {
+    els.forEach(function (el) { el.style.transition = ease ? 'transform .6s cubic-bezier(.2,.8,.2,1)' : 'none'; el.style.transform = v ? 'translate3d(0,' + v.toFixed(1) + 'px,0)' : ''; });
+  }
+  /* the further you pull, the harder it gets (same curve as iOS) */
+  function band(x) { var s = x < 0 ? -1 : 1; return s * (1 - 1 / (Math.abs(x) * .55 / D + 1)) * D; }
+  function release() { pull = 0; paint(0, true); }
+  addEventListener('wheel', function (e) {
+    if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    if (e.target.closest && e.target.closest('dialog, .srch-res, .nav, .tray, textarea, select')) return;
+    var dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY, max = root.scrollHeight - innerHeight;
+    var top = scrollY <= 0, bottom = scrollY >= max - 1;
+    if (pull === 0 && !(top && dy < 0) && !(bottom && dy > 0)) return;
+    pull -= dy;
+    if ((top && !bottom && pull < 0) || (bottom && !top && pull > 0)) pull = 0;
+    paint(band(pull), false);
+    clearTimeout(timer); timer = setTimeout(release, 140);
+  }, { passive: true });
+})();

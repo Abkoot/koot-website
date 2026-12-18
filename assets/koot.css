@@ -1137,3 +1137,13 @@ h2{letter-spacing:-.04em}
 .pop .tbl-wrap{overflow-x:auto}
 .pop-body>p{margin:18px 0 0;color:var(--muted)}
 .pop-body .btns{margin-top:28px}
+
+/* rubber band (assets/extras.js): the footer colour carries on below it, so pulling past the bottom shows green, not cream */
+.ftr{box-shadow:0 200px 0 var(--ink)}
+
+/* stage focus: hovering one product in the range dims the others */
+@media (hover:hover) and (pointer:fine){
+  .ot-card .ot-thumbs:has(a:hover) a{transition:opacity var(--t-fast),filter var(--t-fast),transform var(--t-fast) var(--ease);transition-delay:0s}
+  .ot-card .ot-thumbs:has(a:hover) a:not(:hover){opacity:.45;filter:saturate(.6)}
+  .ot-card .ot-thumbs a:hover{transform:translateY(-3px)}
+}
