@@ -3,10 +3,13 @@ KOOT.onepage = function () {
   var K = KOOT, f = document.querySelector('.enq-form'), box = f.querySelector('.enq-chips');
   function ar() { return K.lang === 'ar'; }
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
-  var picked = {}, prods = {};
+  var picked = {}, prods = {}, fresh = {};
+  /* chip tick box: the check mark draws itself when ticked (CSS .tick) */
+  var TICK = '<svg class="tick" viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="14" height="14" rx="4"/><path d="M4.2 8.4l2.5 2.5 5.1-5.6"/></svg>';
+  K.TICK = TICK;
   function draw() {
     box.innerHTML = K.cats.map(function (c) {
-      return '<label class="enq-chip"><input type="checkbox" name="lines" value="' + c.id + '"' + (picked[c.id] ? ' checked' : '') + '><span>' + (ar() ? c.ar : c.en) + '</span></label>';
+      return '<label class="enq-chip"><input type="checkbox" name="lines" value="' + c.id + '"' + (picked[c.id] ? ' checked' : '') + '><span' + (fresh[c.id] ? ' class="fresh"' : '') + '>' + TICK + (ar() ? c.ar : c.en) + '</span></label>';
     }).join('');
     drawProds();
   }
@@ -16,13 +19,44 @@ KOOT.onepage = function () {
     pbox.innerHTML = K.cats.filter(function (c) { return picked[c.id]; }).map(function (c) {
       var ps = K.list.filter(function (p) { return p.cat === c.id; });
       return '<div class="enq-pgroup"><p>' + (ar() ? c.ar + ': اختر منتجات محددة أو اتركها فارغة للاستفسار عن الفئة كاملة' : c.en + ': pick specific products, or leave all unticked for the whole range') + '</p><div class="enq-chips">' + ps.map(function (p) {
-        return '<label class="enq-chip enq-chip--sm"><input type="checkbox" name="prods" value="' + p.id + '"' + (prods[p.id] ? ' checked' : '') + '><span>' + (ar() ? p.ar : p.en) + '</span></label>';
+        return '<label class="enq-chip enq-chip--sm"><input type="checkbox" name="prods" value="' + p.id + '"' + (prods[p.id] ? ' checked' : '') + '><span' + (fresh[p.id] ? ' class="fresh"' : '') + '>' + TICK + (ar() ? p.ar : p.en) + '</span></label>';
       }).join('') + '</div></div>';
     }).join('');
   }
-  box.addEventListener('change', function (e) { picked[e.target.value] = e.target.checked; drawProds(); });
+  box.addEventListener('change', function (e) { picked[e.target.value] = e.target.checked; fresh = {}; drawProds(); check(); });
   pbox.addEventListener('change', function (e) { prods[e.target.value] = e.target.checked; });
   document.addEventListener('koot:lang', draw);
+
+  /* ---------- inline validation: each required field says what is wrong right under it ---------- */
+  var rules = {
+    name: function (v) { return v ? '' : (ar() ? 'أدخل اسمك.' : 'Please enter your name.'); },
+    company: function (v) { return v ? '' : (ar() ? 'أدخل اسم الشركة.' : 'Please enter your company name.'); },
+    email: function (v) { return !v ? (ar() ? 'أدخل بريدك الإلكتروني.' : 'Please enter your email address.') : /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : (ar() ? 'هذا البريد غير صحيح، مثال: name@company.com' : 'This email looks incomplete, e.g. name@company.com'); },
+    dest: function (v) { return v ? '' : (ar() ? 'أدخل الدولة ووجهة الشحن.' : 'Please enter the country and delivery destination.'); }
+  };
+  function hint(el, text) {
+    var wrap = el.closest('label, fieldset'), h = wrap.querySelector('.fld-err');
+    if (!h) { h = document.createElement('span'); h.className = 'fld-err'; h.id = 'err-' + (el.name || 'lines'); h.setAttribute('aria-live', 'polite'); wrap.appendChild(h); }
+    h.textContent = text; wrap.classList.toggle('is-bad', !!text);
+    if (el.tagName === 'INPUT' && el.type !== 'checkbox') { el.setAttribute('aria-invalid', text ? 'true' : 'false'); el.setAttribute('aria-describedby', h.id); wrap.classList.toggle('is-ok', !text); }
+  }
+  function field(name) { var el = f[name]; hint(el, rules[name](el.value.trim())); return !rules[name](el.value.trim()); }
+  var linesTouched = false;
+  function check() { if (linesTouched) hint(box, K.cats.some(function (c) { return picked[c.id]; }) ? '' : (ar() ? 'اختر خط منتجات واحداً على الأقل.' : 'Choose at least one product line.')); }
+  Object.keys(rules).forEach(function (n) {
+    var el = f[n];
+    el.addEventListener('blur', function () { if (el.value.trim() || el.dataset.touched) { el.dataset.touched = 1; field(n); } });
+    el.addEventListener('input', function () { if (el.dataset.touched) field(n); });
+  });
+  function validate() {
+    linesTouched = true; check();
+    var bad = Object.keys(rules).filter(function (n) { f[n].dataset.touched = 1; return !field(n); });
+    var noLines = !K.cats.some(function (c) { return picked[c.id]; });
+    var first = noLines ? box.querySelector('input') : bad.length ? f[bad[0]] : null;
+    if (first) { first.focus({ preventScroll: true }); first.closest('label, fieldset').scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    return !first;
+  }
+  document.addEventListener('koot:lang', function () { Object.keys(rules).forEach(function (n) { if (f[n].dataset.touched) field(n); }); check(); });
 
   /* The enquiry leaves the site as JSON through K.send (see HANDOFF.md). No basket and no quantities per SKU:
      the sales team replies with an offer. */
@@ -34,8 +68,7 @@ KOOT.onepage = function () {
       var ps = K.list.filter(function (p) { return p.cat === c.id && prods[p.id]; }).map(function (p) { return p.en; });
       return c.en + (ps.length ? ' (' + ps.join(', ') + ')' : ' (whole range)');
     });
-    if (!lines.length) { msg.textContent = ar() ? 'اختر خط منتجات واحداً على الأقل.' : 'Choose at least one product line.'; return; }
-    if (!f.checkValidity()) { msg.textContent = ar() ? 'أكمل الحقول المطلوبة.' : 'Please fill in name, company, email and destination.'; f.reportValidity(); return; }
+    if (!validate()) { msg.textContent = ''; return; }
     /* short reference, e.g. KT-7H3QX: 5 characters without look-alikes (0/O, 1/I/L) */
     var abc = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', rnd = new Uint32Array(5), ref = 'KT-';
     (window.crypto || window.msCrypto).getRandomValues(rnd); for (var r = 0; r < 5; r++) ref += abc[rnd[r] % abc.length];
@@ -119,7 +152,7 @@ KOOT.onepage = function () {
     e.preventDefault(); document.body.classList.remove('nav-open'); go(id);
   });
   /* tick a range (and optionally one product) on the form, then scroll to it */
-  K.enquire = function (cat, pid) { picked[cat] = true; if (pid) prods[pid] = true; if (box.isConnected) draw(); go('contact'); };
+  K.enquire = function (cat, pid) { fresh = {}; if (!picked[cat]) fresh[cat] = true; if (pid && !prods[pid]) fresh[pid] = true; picked[cat] = true; if (pid) prods[pid] = true; if (box.isConnected) { draw(); check(); } fresh = {}; go('contact'); };
 
   document.body.insertAdjacentHTML('beforeend', '<dialog class="pop" aria-label="Product details"></dialog>');
   var pop = document.querySelector('.pop');

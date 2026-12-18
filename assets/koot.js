@@ -111,6 +111,12 @@
     var t = e.target.closest('button,a'); if (!t) return;
     if (t.dataset.addcat) {
       if (K.enquire) K.enquire(t.dataset.addcat, t.dataset.addp); else location.href = 'index.html#contact';
+      /* a check mark draws on the button for a moment */
+      if (K.TICK && !t.classList.contains('is-added')) {
+        var was = t.innerHTML; t.classList.add('is-added');
+        t.innerHTML = K.TICK + L(t.dataset.addp ? 'Product added' : 'Range added', t.dataset.addp ? 'تمت إضافة المنتج' : 'تمت إضافة الفئة'); K.applyLang(t);
+        setTimeout(function () { t.classList.remove('is-added'); t.innerHTML = was; }, 2200);
+      }
     }
     else if (t.hasAttribute('data-tray-open')) location.href = 'index.html#contact';
     else if (t.classList.contains('lang')) { K.lang = K.lang === 'ar' ? 'en' : 'ar'; store.set('koot-lang', K.lang); render(); doc.dispatchEvent(new CustomEvent('koot:lang')); }

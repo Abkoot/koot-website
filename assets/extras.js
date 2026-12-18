@@ -38,10 +38,10 @@
   function open() {
     if (!srch) return;
     if (!input) build();
-    /* grow from the icon towards the logo side, as wide as the header allows (max 440 px) */
-    var r = srch.getBoundingClientRect(), gut = parseFloat(getComputedStyle(doc.querySelector('.hdr')).paddingLeft) || 16;
-    var room = (doc.dir === 'rtl' || doc.documentElement.dir === 'rtl') ? innerWidth - r.left - gut : r.right - gut;
-    srch.style.setProperty('--srch-w', Math.max(220, Math.min(440, room)) + 'px');
+    /* grow from the icon towards the logo, but stop 12 px short of it so the logo stays visible (max 440 px) */
+    var r = srch.getBoundingClientRect(), logo = doc.querySelector('.hdr .logo'), lr = logo ? logo.getBoundingClientRect() : { left: innerWidth, right: 0 };
+    var room = (doc.dir === 'rtl' || doc.documentElement.dir === 'rtl') ? lr.left - r.left - 12 : r.right - lr.right - 12;
+    srch.style.setProperty('--srch-w', Math.max(120, Math.min(440, room)) + 'px');
     srch.classList.add('on'); doc.body.classList.add('srch-open'); hbtn.setAttribute('aria-expanded', 'true');
     input.value = ''; draw('');
     setTimeout(function () { input.focus(); }, calm ? 0 : 120);

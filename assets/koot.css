@@ -545,6 +545,7 @@ dialog.cmp::backdrop{background:rgba(16,53,36,.55)}
 .srch-open .nav{opacity:.25;transition:opacity var(--t-fast)}
 .srch-res .so-item{grid-template-columns:48px 1fr auto}
 .srch-res .so-item img{width:48px;height:56px}
+@media (max-width:860px){.srch-res{position:fixed;top:calc(var(--hdr) - 2px);left:var(--gut);right:var(--gut);width:auto}}
 
 /* magnetic buttons (assets/extras.js) */
 [data-magnetic]{translate:var(--mx,0) var(--my,0);transition:translate .45s cubic-bezier(.2,.9,.3,1.3),transform var(--t-fast) var(--ease),background var(--t-fast)}
@@ -979,9 +980,7 @@ html[dir=rtl] .hero-ar{display:none}
 .enq-chip{position:relative;cursor:pointer}
 .enq-chip input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
 .enq-chip span{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:99px;box-shadow:inset 0 0 0 1.5px var(--line);font-weight:500;transition:background var(--t-fast),color var(--t-fast)}
-.enq-chip span::before{content:"";width:14px;height:14px;border-radius:4px;box-shadow:inset 0 0 0 1.5px currentColor}
 .enq-chip input:checked+span{background:var(--green);color:var(--cream);box-shadow:none}
-.enq-chip input:checked+span::before{background:var(--cream);box-shadow:inset 0 0 0 3px var(--green)}
 .enq-prods:not(:empty){margin-top:var(--s3);display:grid;gap:var(--s3)}
 .enq-pgroup p{font-size:.85rem;margin:0 0 8px;opacity:.75}
 .enq-chip--sm span{padding:7px 12px;font-size:.88rem}
@@ -992,6 +991,31 @@ html[dir=rtl] .hero-ar{display:none}
 .enq-side a[href^=mailto]{font-weight:600;color:var(--green);text-decoration:underline}
 .enq-side .btn{justify-self:start}
 @media (max-width:860px){.enq{grid-template-columns:1fr}}
+
+/* drawn check mark: chips on the form and the "Enquire about this range" buttons */
+.tick{width:16px;height:16px;flex:none;overflow:visible}
+.tick rect{fill:none;stroke:currentColor;stroke-width:1.5;transition:fill var(--t-fast),stroke var(--t-fast)}
+.tick path{fill:none;stroke:var(--green);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:12;stroke-dashoffset:12;transition:stroke-dashoffset .35s var(--ease) .05s}
+.enq-chip input:checked+span .tick rect{fill:var(--cream);stroke:var(--cream)}
+.enq-chip input:checked+span .tick path{stroke-dashoffset:0}
+.enq-chip input:checked+span.fresh .tick path{animation:tick-draw .5s var(--ease) .9s both}
+.enq-chip input:checked+span.fresh{animation:chip-pop .5s var(--ease) .8s both}
+.btn .tick rect{fill:var(--cream);stroke:var(--cream)}
+.btn.is-added .tick path{animation:tick-draw .45s var(--ease) .05s both}
+@keyframes tick-draw{from{stroke-dashoffset:12}to{stroke-dashoffset:0}}
+@keyframes chip-pop{0%{transform:scale(1)}40%{transform:scale(1.08)}100%{transform:scale(1)}}
+
+/* inline validation */
+.fld-err{display:none;font-weight:500;font-size:.84rem;color:#A3360F}
+.is-bad>.fld-err{display:flex;align-items:center;gap:6px;animation:err-in .25s var(--ease)}
+.is-bad>.fld-err::before{content:"!";width:16px;height:16px;flex:none;display:grid;place-items:center;border-radius:50%;background:#A3360F;color:#fff;font-size:.7rem;font-weight:700}
+.cform .is-bad input,.cform .is-bad select{border-color:#C2552B;background:#FFF8F4}
+.cform .is-ok input{border-color:var(--green-soft)}
+.cform input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(106,190,140,.25)}
+.cform .is-bad input:focus{border-color:#C2552B;box-shadow:0 0 0 3px rgba(194,85,43,.18)}
+.enq-lines.is-bad .enq-chips>.enq-chip span{box-shadow:inset 0 0 0 1.5px #C2552B}
+.enq-lines>.fld-err{margin-top:10px}
+@keyframes err-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 
 /* pack fan (Products header): overlapping fan of solid packs on transparent cut-outs. Packs stay inside the card. */
 .chero-art{overflow:hidden}
